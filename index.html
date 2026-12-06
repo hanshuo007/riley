@@ -5,8 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>韩硕 Riley · 个人主页</title>
 <meta name="description" content="韩硕（Riley）的个人主页 —— 北京科技大学自动化专业在读，做双轴视觉追踪研究，正在学 C、Python 与深度学习。">
+<meta name="author" content="韩硕 Riley">
 <meta name="theme-color" content="#07090e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307090e'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='serif' font-weight='900' font-size='30' fill='%23d4ff5a'%3E%E9%9F%A9%3C/text%3E%3C/svg%3E">
+<link rel="canonical" href="https://riley.dadaohuifu.cn/">
+
+<!-- Open Graph / 分享预览 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="韩硕 Riley · 个人主页">
+<meta property="og:title" content="韩硕 Riley · 个人主页">
+<meta property="og:description" content="北京科技大学自动化专业在读，做双轴视觉追踪研究，正在学 C、Python 与深度学习。">
+<meta property="og:url" content="https://riley.dadaohuifu.cn/">
+<meta property="og:image" content="https://riley.dadaohuifu.cn/img/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="韩硕 Riley 个人主页预览图">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="韩硕 Riley · 个人主页">
+<meta name="twitter:description" content="北京科技大学自动化专业在读，做双轴视觉追踪研究，正在学 C、Python 与深度学习。">
+<meta name="twitter:image" content="https://riley.dadaohuifu.cn/img/og-cover.png">
+
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="is-loading">
@@ -51,8 +70,8 @@
   </nav>
   <div class="nav-right">
     <span class="nav-clock" id="clock" aria-label="当前时间">--:--:--</span>
-    <button class="nav-cmd" id="cmdOpen" aria-label="打开命令面板">
-      <kbd>⌘</kbd><kbd>K</kbd>
+    <button class="nav-cmd" id="cmdOpen" aria-label="打开命令面板（Ctrl 或 Command + K）" title="Ctrl / ⌘ + K">
+      <kbd class="kbd-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9H9zM15 9V6.5A2.5 2.5 0 1 1 17.5 9H15zM9 15v2.5A2.5 2.5 0 1 1 6.5 15H9zM15 15v2.5a2.5 2.5 0 1 0 2.5-2.5H15z"/><rect x="9" y="9" width="6" height="6"/></svg></kbd><kbd>K</kbd>
     </button>
     <button class="nav-burger" id="burger" aria-label="打开菜单" aria-expanded="false">
       <span></span><span></span>
@@ -147,7 +166,7 @@
       <div class="about-side">
         <figure class="portrait" data-spot>
           <div class="portrait-frame">
-            <img src="img/riley.jpg" alt="韩硕的照片" width="300" height="400">
+            <img src="img/riley.jpg" alt="韩硕的照片" width="300" height="400" loading="lazy" decoding="async">
           </div>
           <figcaption>
             <b>韩硕 · Riley</b>
@@ -234,17 +253,17 @@
           <span>dadaohuifu.cn</span>
         </div>
         <div class="proj-stage">
-          <img id="projMain" src="img/proj-dadaohuifu-1.jpg" alt="打道回阜队官网首页截图">
+          <img id="projMain" src="img/proj-dadaohuifu-1.jpg" alt="打道回阜队官网首页截图" width="1440" height="900" loading="lazy" decoding="async">
         </div>
         <div class="proj-thumbs" role="group" aria-label="切换截图">
           <button type="button" class="proj-thumb is-on" data-src="img/proj-dadaohuifu-1.jpg" data-alt="打道回阜队官网首页截图" data-cursor="切换" aria-label="首页">
-            <img src="img/proj-dadaohuifu-1.jpg" alt="">
+            <img src="img/proj-dadaohuifu-1.jpg" alt="" width="1440" height="900" loading="lazy" decoding="async">
           </button>
           <button type="button" class="proj-thumb" data-src="img/proj-dadaohuifu-2.jpg" data-alt="打道回阜队官网页面截图" data-cursor="切换" aria-label="内页">
-            <img src="img/proj-dadaohuifu-2.jpg" alt="">
+            <img src="img/proj-dadaohuifu-2.jpg" alt="" width="1440" height="900" loading="lazy" decoding="async">
           </button>
           <button type="button" class="proj-thumb proj-thumb--m" data-src="img/proj-dadaohuifu-m.jpg" data-alt="打道回阜队官网手机端截图" data-cursor="切换" aria-label="手机端">
-            <img src="img/proj-dadaohuifu-m.jpg" alt="">
+            <img src="img/proj-dadaohuifu-m.jpg" alt="" width="780" height="1688" loading="lazy" decoding="async">
           </button>
         </div>
       </div>
@@ -259,8 +278,33 @@
           <span>静态站点</span><span>Node.js</span><span>Markdown</span><span>GitHub Actions</span><span>GitHub Pages</span><span>自有域名</span>
         </div>
         <div class="proj-links">
-          <a href="https://dadaohuifu.cn" target="_blank" rel="noopener noreferrer" class="clink" data-magnetic data-cursor="打开"><span>访问站点</span><i>↗</i></a>
-          <a href="https://github.com/hanshuo007/hanshuo007.github.io" target="_blank" rel="noopener noreferrer" class="clink" data-magnetic data-cursor="源码"><span>源码</span><i>↗</i></a>
+          <a href="https://dadaohuifu.cn" target="_blank" rel="noopener noreferrer" class="clink" data-magnetic data-cursor="打开"><span>访问站点</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+          <a href="https://github.com/hanshuo007/hanshuo007.github.io" target="_blank" rel="noopener noreferrer" class="clink" data-magnetic data-cursor="源码"><span>源码</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        </div>
+      </div>
+    </article>
+
+    <article class="proj proj--todo" data-spot>
+      <div class="proj-media">
+        <div class="proj-bar" aria-hidden="true">
+          <i></i><i></i><i></i>
+          <span>双轴视觉追踪 · 进行中</span>
+        </div>
+        <div class="proj-stage proj-stage--empty">
+          <div class="proj-empty">
+            <span class="proj-empty-tag">PROJECT 02 · 展示位预留</span>
+            <p>项目仍在推进，成果、截图与演示链接待后续补充</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-info">
+        <div class="proj-no">PROJECT 02</div>
+        <h3>双轴视觉追踪研究项目</h3>
+        <div class="proj-role">研究成员 · 导师指导</div>
+        <p>在导师指导下参与双轴视觉追踪方向的研究，从基础开始学习视觉追踪与深度学习的相关方法。目前项目仍在推进中。</p>
+        <div class="tags">
+          <span>视觉追踪</span><span>深度学习</span><span>科研训练</span><span>进行中</span>
         </div>
       </div>
     </article>
@@ -299,12 +343,20 @@
           <span>SRTP 项目</span><span>双轴视觉追踪</span><span>科创营带队</span>
         </div>
       </div>
+      <div class="skill-card" data-spot>
+        <div class="skill-no">D</div>
+        <h3>前端与工程化</h3>
+        <p class="skill-desc">做站点时用到的技术栈：自己写页面和构建脚本，推送后自动构建发布。</p>
+        <div class="chips">
+          <span>HTML / CSS / JS</span><span>Node.js</span><span>GitHub Actions</span><span>GitHub Pages</span>
+        </div>
+      </div>
     </div>
 
     <div class="marquee" aria-hidden="true">
       <div class="marquee-track">
-        <span>AUTOMATION</span><i>✦</i><span>PYTHON</span><i>✦</i><span>DEEP LEARNING</span><i>✦</i><span>VISION TRACKING</span><i>✦</i><span>SRTP</span><i>✦</i><span>RESEARCH</span><i>✦</i>
-        <span>AUTOMATION</span><i>✦</i><span>PYTHON</span><i>✦</i><span>DEEP LEARNING</span><i>✦</i><span>VISION TRACKING</span><i>✦</i><span>SRTP</span><i>✦</i><span>RESEARCH</span><i>✦</i>
+        <span>AUTOMATION</span><span class="mq-sep"><svg class="ico ico--fill" viewBox="0 0 24 24"><path d="M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4L12 21.5l-2.4-7.1-7.1-2.4 7.1-2.4z"/></svg></span><span>PYTHON</span><span class="mq-sep"><svg class="ico ico--fill" viewBox="0 0 24 24"><path d="M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4L12 21.5l-2.4-7.1-7.1-2.4 7.1-2.4z"/></svg></span><span>DEEP LEARNING</span><span class="mq-sep"><svg class="ico ico--fill" viewBox="0 0 24 24"><path d="M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4L12 21.5l-2.4-7.1-7.1-2.4 7.1-2.4z"/></svg></span><span>VISION TRACKING</span><span class="mq-sep"><svg class="ico ico--fill" viewBox="0 0 24 24"><path d="M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4L12 21.5l-2.4-7.1-7.1-2.4 7.1-2.4z"/></svg></span><span>SRTP</span><span class="mq-sep"><svg class="ico ico--fill" viewBox="0 0 24 24"><path d="M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4L12 21.5l-2.4-7.1-7.1-2.4 7.1-2.4z"/></svg></span><span>RESEARCH</span><span class="mq-sep"><svg class="ico ico--fill" viewBox="0 0 24 24"><path d="M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4L12 21.5l-2.4-7.1-7.1-2.4 7.1-2.4z"/></svg></span>
+        <span>AUTOMATION</span><span class="mq-sep"><svg class="ico ico--fill" viewBox="0 0 24 24"><path d="M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4L12 21.5l-2.4-7.1-7.1-2.4 7.1-2.4z"/></svg></span><span>PYTHON</span><span class="mq-sep"><svg class="ico ico--fill" viewBox="0 0 24 24"><path d="M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4L12 21.5l-2.4-7.1-7.1-2.4 7.1-2.4z"/></svg></span><span>DEEP LEARNING</span><span class="mq-sep"><svg class="ico ico--fill" viewBox="0 0 24 24"><path d="M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4L12 21.5l-2.4-7.1-7.1-2.4 7.1-2.4z"/></svg></span><span>VISION TRACKING</span><span class="mq-sep"><svg class="ico ico--fill" viewBox="0 0 24 24"><path d="M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4L12 21.5l-2.4-7.1-7.1-2.4 7.1-2.4z"/></svg></span><span>SRTP</span><span class="mq-sep"><svg class="ico ico--fill" viewBox="0 0 24 24"><path d="M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4L12 21.5l-2.4-7.1-7.1-2.4 7.1-2.4z"/></svg></span><span>RESEARCH</span><span class="mq-sep"><svg class="ico ico--fill" viewBox="0 0 24 24"><path d="M12 2.5l2.4 7.1 7.1 2.4-7.1 2.4L12 21.5l-2.4-7.1-7.1-2.4 7.1-2.4z"/></svg></span>
       </div>
     </div>
   </section>
@@ -322,14 +374,18 @@
       <div class="contact-mail">
         <button class="mail-btn" id="copyMail" data-magnetic data-copy="cryingman7399@agent.qq.com" data-cursor="复制">
           <span class="mail-addr">cryingman7399@agent.qq.com</span>
-          <span class="mail-hint">点击复制</span>
+          <span class="mail-hint">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            点击复制
+          </span>
         </button>
       </div>
       <div class="contact-links">
-        <a href="https://github.com/hanshuo007" target="_blank" rel="noopener noreferrer" class="clink" data-scramble="GitHub"><span>GitHub</span><i>↗</i></a>
-        <button type="button" class="clink" data-copy="hs19856872203" data-cursor="复制"><span>微信</span><i>⧉</i></button>
+        <a href="mailto:cryingman7399@agent.qq.com" class="clink" data-magnetic data-cursor="发邮件"><span>发送邮件</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        <a href="https://github.com/hanshuo007" target="_blank" rel="noopener noreferrer" class="clink" data-scramble="GitHub"><span>GitHub</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        <button type="button" class="clink" data-copy="hs19856872203" data-cursor="复制"><span>微信</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
       </div>
-      <p class="contact-note">邮箱与微信点击即可复制。</p>
+      <p class="contact-note">邮箱与微信点击即可复制，也可以直接点「发送邮件」打开邮件客户端。</p>
     </div>
   </section>
 
@@ -343,26 +399,29 @@
   <div class="footer-meta">
     <span>© <b id="year">2026</b> 韩硕 Riley</span>
     <span>个人主页 · 持续更新</span>
-    <a href="#top" class="footer-top" data-cursor="回到顶部">回到顶部 ↑</a>
+    <a href="#top" class="footer-top" data-cursor="回到顶部">回到顶部<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
   </div>
 </footer>
 
-<!-- ===== 命令面板 ===== -->
+<!-- ===== Toast ===== -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ===== 命令面板（挂载在 body 最外层，避免受祖先层叠上下文影响） ===== -->
 <div class="cmd" id="cmd" aria-hidden="true" role="dialog" aria-modal="true" aria-label="命令面板">
   <div class="cmd-backdrop" id="cmdBackdrop"></div>
   <div class="cmd-panel">
     <div class="cmd-input">
-      <span class="cmd-prompt">›</span>
-      <input type="text" id="cmdInput" placeholder="输入命令或搜索…" autocomplete="off" spellcheck="false">
+      <span class="cmd-prompt" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+      <input type="text" id="cmdInput" placeholder="输入命令或搜索…" autocomplete="off" spellcheck="false" aria-label="搜索命令">
       <kbd>ESC</kbd>
     </div>
     <ul class="cmd-list" id="cmdList"></ul>
-    <div class="cmd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>↵</kbd> 执行</span></div>
+    <div class="cmd-foot">
+      <span><kbd class="kbd-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></kbd><kbd class="kbd-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></kbd> 选择</span>
+      <span><kbd class="kbd-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M19 6v6a2 2 0 0 1-2 2H6M10 10l-4 4 4 4"/></svg></kbd> 执行</span>
+    </div>
   </div>
 </div>
-
-<!-- ===== Toast ===== -->
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/main.js"></script>
 </body>

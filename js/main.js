@@ -16,30 +16,50 @@
   var fill = $('#loaderFill');
   var num = $('#loaderNum');
   var loaded = false;
-  function finishLoad() {
+
+  // 同一会话只播一次开屏；减少动效时直接跳过
+  var SEEN_KEY = 'hs_loader_seen';
+  var seen = false;
+  try {
+    seen = window.sessionStorage.getItem(SEEN_KEY) === '1';
+    window.sessionStorage.setItem(SEEN_KEY, '1');
+  } catch (e) { /* 隐私模式下 sessionStorage 不可用，忽略 */ }
+  var skipLoader = reduce || seen;
+
+  function finishLoad(instant) {
     if (loaded) return;
     loaded = true;
     if (fill) fill.style.transform = 'scaleX(1)';
     if (num) num.textContent = '100';
-    if (loader) loader.classList.add('is-done');
+    if (loader) {
+      if (instant) loader.style.display = 'none';
+      else loader.classList.add('is-done');
+    }
     document.body.classList.remove('is-loading');
     document.body.classList.add('is-ready');
-    startTypewriter();
-    setTimeout(function () { document.body.classList.add('hero-settled'); }, 1700);
+    if (instant) document.body.classList.add('hero-settled');
+    if (!reduce) startTypewriter();
+    else { var tw = $('#typewriter'); if (tw) tw.textContent = tw.textContent.trim(); }
+    if (!instant) setTimeout(function () { document.body.classList.add('hero-settled'); }, 1700);
   }
-  var t0 = performance.now();
-  var DURATION = 900;
-  (function step() {
-    if (loaded) return;
-    var p = clamp((performance.now() - t0) / DURATION, 0, 1);
-    var eased = 1 - Math.pow(1 - p, 3);
-    if (fill) fill.style.transform = 'scaleX(' + eased + ')';
-    if (num) num.textContent = String(Math.round(eased * 100)).padStart(3, '0');
-    if (p < 1) requestAnimationFrame(step);
-    else setTimeout(finishLoad, 160);
-  })();
-  // 兜底：标签页在后台被节流时也必须揭开
-  setTimeout(finishLoad, 2600);
+
+  if (skipLoader) {
+    finishLoad(true);
+  } else {
+    var t0 = performance.now();
+    var DURATION = 900;
+    (function step() {
+      if (loaded) return;
+      var p = clamp((performance.now() - t0) / DURATION, 0, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      if (fill) fill.style.transform = 'scaleX(' + eased + ')';
+      if (num) num.textContent = String(Math.round(eased * 100)).padStart(3, '0');
+      if (p < 1) requestAnimationFrame(step);
+      else setTimeout(function () { finishLoad(false); }, 160);
+    })();
+    // 兜底：标签页在后台被节流时也必须揭开
+    setTimeout(function () { finishLoad(false); }, 2600);
+  }
 
   /* ---------------- 时钟 ---------------- */
   function pad(n) { return String(n).padStart(2, '0'); }
@@ -287,7 +307,7 @@
     window.addEventListener('mousemove', function (e) { fx = e.clientX; fy = e.clientY; }, { passive: true });
     window.addEventListener('mouseleave', function () { fx = -9999; fy = -9999; });
 
-    function draw() {
+    function drawFrame() {
       ctx.clearRect(0, 0, W, H);
       for (var i = 0; i < pts.length; i++) {
         var p = pts[i];
@@ -326,9 +346,31 @@
           }
         }
       }
-      requestAnimationFrame(draw);
     }
-    if (!reduce) draw();
+
+    // 页面不可见时暂停 rAF 循环，回到前台再恢复
+    var rafId = null;
+    function loop() {
+      drawFrame();
+      rafId = requestAnimationFrame(loop);
+    }
+    function start() {
+      if (rafId !== null || document.hidden) return;
+      rafId = requestAnimationFrame(loop);
+    }
+    function stop() {
+      if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stop(); else start();
+    });
+
+    if (reduce) {
+      drawFrame();                 // 减少动效：只静态绘制一帧
+      window.addEventListener('resize', function () { resize(); drawFrame(); });
+    } else {
+      start();
+    }
   }
 
   /* ---------------- 项目截图切换 ---------------- */
@@ -390,23 +432,36 @@
   var sel = 0;
   var items = [];
 
+  // 兜底：确保面板挂载在 body 最外层，且是最后一个子节点，
+  // 避免祖先容器的 transform / filter / opacity / 局部 z-index 形成受限层叠上下文
+  if (cmd && cmd.parentNode !== document.body) document.body.appendChild(cmd);
+  else if (cmd) document.body.appendChild(cmd);
+
+  var ICO = {
+    cmd: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9H9zM15 9V6.5A2.5 2.5 0 1 1 17.5 9H15zM9 15v2.5A2.5 2.5 0 1 1 6.5 15H9zM15 15v2.5a2.5 2.5 0 1 0 2.5-2.5H15z"/><rect x="9" y="9" width="6" height="6"/></svg>',
+    out: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>',
+    up: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>'
+  };
+
   var COMMANDS = [
     { icon: '01', label: '跳到 · 关于', sub: '关于', act: function () { go('#about'); } },
     { icon: '02', label: '跳到 · 经历', sub: '经历', act: function () { go('#work'); } },
     { icon: '03', label: '跳到 · 项目', sub: '项目', act: function () { go('#projects'); } },
     { icon: '04', label: '跳到 · 技能', sub: '技能', act: function () { go('#skills'); } },
     { icon: '05', label: '跳到 · 联系', sub: '联系', act: function () { go('#contact'); } },
-    { icon: '⌘', label: '复制邮箱', sub: '复制', act: function () { if (copyBtn) copyBtn.click(); } },
-    { icon: '⌘', label: '复制微信号', sub: '微信', act: function () { copyText('hs19856872203', function () { showToast('已复制：hs19856872203'); }); } },
-    { icon: '↗', label: '打开 GitHub', sub: 'GitHub', act: function () { window.open('https://github.com/hanshuo007', '_blank', 'noopener'); } },
-    { icon: '↗', label: '打开 · 打道回阜队官网', sub: '项目', act: function () { window.open('https://dadaohuifu.cn', '_blank', 'noopener'); } },
-    { icon: '↑', label: '回到顶部', sub: '顶部', act: function () { go('#top'); } }
+    { icon: ICO.cmd, label: '复制邮箱', sub: '复制', act: function () { if (copyBtn) copyBtn.click(); } },
+    { icon: ICO.cmd, label: '复制微信号', sub: '微信', act: function () { copyText('hs19856872203', function () { showToast('已复制：hs19856872203'); }); } },
+    { icon: ICO.out, label: '打开 GitHub', sub: 'GitHub', act: function () { window.open('https://github.com/hanshuo007', '_blank', 'noopener'); } },
+    { icon: ICO.out, label: '打开 · 打道回阜队官网', sub: '项目', act: function () { window.open('https://dadaohuifu.cn', '_blank', 'noopener'); } },
+    { icon: ICO.up, label: '回到顶部', sub: '顶部', act: function () { go('#top'); } }
   ];
 
   function go(hash) {
     var el = document.querySelector(hash);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (el) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   }
+
+  function isCmdOpen() { return !!cmd && cmd.classList.contains('is-open'); }
 
   function renderCmd(q) {
     var list = COMMANDS.filter(function (c) {
@@ -425,53 +480,83 @@
     list.forEach(function (c, i) {
       var li = document.createElement('li');
       li.className = 'cmd-item' + (i === sel ? ' is-sel' : '');
+      li.setAttribute('role', 'option');
       li.innerHTML = '<span class="ci-icon"></span><span class="ci-label"></span><span class="ci-sub"></span>';
-      li.querySelector('.ci-icon').textContent = c.icon;
+      var iconEl = li.querySelector('.ci-icon');
+      if (c.icon.indexOf('<svg') === 0) iconEl.innerHTML = c.icon;   // 固定字符串，安全
+      else iconEl.textContent = c.icon;
       li.querySelector('.ci-label').textContent = c.label;
       li.querySelector('.ci-sub').textContent = c.sub;
-      li.addEventListener('click', function () { runCmd(i); });
+      li.addEventListener('click', function (e) { e.preventDefault(); runCmd(i); });
       li.addEventListener('mouseenter', function () { setSel(i); });
       cmdList.appendChild(li);
     });
   }
+
   function setSel(i) {
     sel = i;
-    $$('.cmd-item', cmdList).forEach(function (el, idx) { el.classList.toggle('is-sel', idx === sel); });
+    var els = $$('.cmd-item', cmdList);
+    els.forEach(function (el, idx) {
+      el.classList.toggle('is-sel', idx === sel);
+      el.setAttribute('aria-selected', idx === sel ? 'true' : 'false');
+    });
+    if (els[sel] && els[sel].scrollIntoView) els[sel].scrollIntoView({ block: 'nearest' });
   }
+
+  // 先执行跳转/动作，再关闭面板（避免关闭动作打断平滑滚动）
   function runCmd(i) {
     var c = items[i];
-    closeCmd();
-    if (c) setTimeout(c.act, 60);
+    if (!c) return;
+    try { c.act(); } finally { closeCmd(); }
   }
+
   function openCmd() {
     if (!cmd) return;
     cmd.classList.add('is-open');
     cmd.setAttribute('aria-hidden', 'false');
-    cmdInput.value = '';
+    if (cmdInput) cmdInput.value = '';
     renderCmd('');
-    setTimeout(function () { cmdInput.focus(); }, 60);
+    if (cmdInput) {
+      requestAnimationFrame(function () {
+        try { cmdInput.focus({ preventScroll: true }); } catch (e) { cmdInput.focus(); }
+      });
+    }
   }
+
   function closeCmd() {
     if (!cmd) return;
     cmd.classList.remove('is-open');
     cmd.setAttribute('aria-hidden', 'true');
-    cmdInput.blur();
-  }
-  if (cmdOpen) cmdOpen.addEventListener('click', openCmd);
-  if (cmdBackdrop) cmdBackdrop.addEventListener('click', closeCmd);
-  if (cmdInput) {
-    cmdInput.addEventListener('input', function () { renderCmd(cmdInput.value.trim()); });
-    cmdInput.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); if (items.length) setSel((sel + 1) % items.length); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); if (items.length) setSel((sel - 1 + items.length) % items.length); }
-      else if (e.key === 'Enter') { e.preventDefault(); runCmd(sel); }
-    });
+    if (cmdInput) cmdInput.blur();
   }
 
+  function toggleCmd() { isCmdOpen() ? closeCmd() : openCmd(); }
+
+  function moveSel(step) {
+    if (!items.length) return;
+    setSel((sel + step + items.length) % items.length);
+  }
+
+  if (cmdOpen) cmdOpen.addEventListener('click', function (e) { e.preventDefault(); toggleCmd(); });
+  if (cmdBackdrop) cmdBackdrop.addEventListener('click', closeCmd);
+  if (cmdInput) cmdInput.addEventListener('input', function () { renderCmd(cmdInput.value.trim()); });
+
+  // 全局键盘：⌘/Ctrl+K 唤起与切换、Esc 关闭、↑/↓ 选择、Enter 执行
   document.addEventListener('keydown', function (e) {
-    var k = e.key.toLowerCase();
-    if ((e.metaKey || e.ctrlKey) && k === 'k') { e.preventDefault(); cmd && cmd.classList.contains('is-open') ? closeCmd() : openCmd(); }
-    else if (e.key === 'Escape') { closeCmd(); closeMenu(); }
+    var k = (e.key || '').toLowerCase();
+    if ((e.metaKey || e.ctrlKey) && k === 'k') {
+      e.preventDefault();
+      toggleCmd();
+      return;
+    }
+    if (!isCmdOpen()) {
+      if (e.key === 'Escape') closeMenu();
+      return;
+    }
+    if (e.key === 'Escape') { e.preventDefault(); closeCmd(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); moveSel(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); moveSel(-1); }
+    else if (e.key === 'Enter') { e.preventDefault(); runCmd(sel); }
   });
 
   /* ---------------- Hero 视差 ---------------- */
