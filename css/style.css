@@ -46,12 +46,14 @@ body{
   font-family:var(--f-display);
   font-size:16px;line-height:1.65;
   -webkit-font-smoothing:antialiased;
-  /* clip 不会创建滚动容器，因此不会破坏 sticky / fixed 定位 */
-  overflow-x:clip;
   selection-background-color:var(--accent);
 }
+/* 横向溢出裁剪放在内容容器上。
+   注意：不能放在 body 上——body 的 overflow-x:clip 不会传播到视口，
+   会导致锚点跳转与 scrollIntoView 失效（已实测确认）。 */
+main,.footer{overflow-x:clip}
 @supports not (overflow-x:clip){
-  body{overflow-x:hidden}
+  main,.footer{overflow-x:hidden}
 }
 
 /* 内联图标：颜色继承 currentColor，尺寸跟随字号 */
