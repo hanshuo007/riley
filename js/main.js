@@ -541,7 +541,7 @@
   if (cmdBackdrop) cmdBackdrop.addEventListener('click', closeCmd);
   if (cmdInput) cmdInput.addEventListener('input', function () { renderCmd(cmdInput.value.trim()); });
 
-  // 全局键盘：⌘/Ctrl+K 唤起与切换、Esc 关闭、↑/↓ 选择、Enter 执行
+  // 全局键盘：Ctrl/Command+K 唤起与切换、Esc 关闭、上下方向键选择、Enter 执行
   document.addEventListener('keydown', function (e) {
     var k = (e.key || '').toLowerCase();
     if ((e.metaKey || e.ctrlKey) && k === 'k') {
