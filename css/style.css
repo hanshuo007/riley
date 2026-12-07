@@ -438,6 +438,7 @@ body.is-ready .hero-latin{opacity:1;transform:none}
 .btn{
   position:relative;display:inline-flex;align-items:center;gap:10px;
   padding:14px 24px;border-radius:999px;
+  white-space:nowrap;
   font-size:14.5px;font-weight:600;letter-spacing:.02em;
   transition:transform .5s var(--ease),background .3s,color .3s,border-color .3s,box-shadow .4s;
   will-change:transform;
@@ -518,8 +519,9 @@ body.is-ready .hero-latin{opacity:1;transform:none}
   font-size:14.5px;
 }
 .info-row:last-child{border-bottom:0}
-.info-row span{flex:none;width:3.6em;font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;color:var(--ink-3)}
-.info-row b{color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.info-row>span{flex:none;width:3.6em;font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;color:var(--ink-3)}
+.info-row b{color:var(--ink);display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+.info-row b>span{flex:0 1 auto;min-width:0}
 .status-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-dim);animation:pulse 2.4s infinite}
 
 .now-card{padding-bottom:18px}
@@ -1007,4 +1009,104 @@ body.is-ready .hero-latin{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   html{scroll-behavior:auto}
+}
+
+/* =========================================================
+   双语（中 / EN）
+   语言由 <html data-lang="en|zh"> 决定，JS 切换时同步
+   ========================================================= */
+
+/* 语言开关 */
+.nav-lang{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:6px 10px;border-radius:999px;border:1px solid var(--line-2);
+  font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;
+  color:var(--ink-3);
+  transition:border-color .3s,background .3s,color .3s;
+}
+.nav-lang span{transition:color .3s}
+.nav-lang span.is-on{color:var(--accent);font-weight:600}
+.nav-lang i{opacity:.35}
+.nav-lang--menu{margin-left:16px;vertical-align:middle}
+.menu-foot{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+
+/* —— 英文模式：标题类改用无衬线展示字体 —— */
+html[data-lang="en"] .nav-mark{font-family:var(--f-display);font-weight:800;letter-spacing:.01em;font-size:19px}
+html[data-lang="en"] .section-title{font-family:var(--f-display);font-weight:800;letter-spacing:-.015em}
+html[data-lang="en"] .section-en{font-family:var(--f-serif-cn);font-weight:900;font-size:13px;letter-spacing:.24em}
+html[data-lang="en"] .skill-card h3{font-family:var(--f-display);font-weight:800;letter-spacing:-.01em;font-size:clamp(22px,2vw,28px)}
+html[data-lang="en"] .contact-big{
+  font-family:var(--f-display);font-weight:800;
+  font-size:clamp(40px,8vw,118px);line-height:1.04;letter-spacing:-.025em;
+}
+html[data-lang="en"] .menu-links a{font-family:var(--f-display);font-weight:800;letter-spacing:-.015em}
+html[data-lang="en"] .info-row>span{width:5.4em}
+html[data-lang="en"] .now-list li span{
+  width:auto;min-width:22px;height:22px;padding:0 7px;
+  font-family:var(--f-mono);font-weight:500;font-size:10.5px;letter-spacing:.06em;
+}
+html[data-lang="en"] .reveal-text{letter-spacing:-.012em}
+
+/* —— 首屏 / 加载层 / 页脚：两套主视觉按语言切换 —— */
+.hero-name--en,.hero-name--zh{display:none}
+html[data-lang="en"] .hero-name--en{display:flex}
+html[data-lang="zh"] .hero-name--zh{display:flex}
+.hero-name--en,.hero-name--zh{
+  align-items:flex-end;gap:clamp(2px,.6vw,10px);
+  width:100%;min-width:0;
+}
+.hero-char--latin{
+  font-family:var(--f-display);font-weight:800;
+  font-size:clamp(62px,14.6vw,216px);
+  letter-spacing:-.03em;line-height:.84;
+}
+.hero-char--latin:nth-child(2){transition-delay:.06s}
+.hero-char--latin:nth-child(3){transition-delay:.12s}
+.hero-char--latin:nth-child(4){transition-delay:.18s}
+.hero-char--latin:nth-child(5){transition-delay:.24s}
+html[data-lang="en"] .hero-latin{
+  margin-left:clamp(6px,1.6vw,26px);
+  padding-bottom:clamp(6px,1.6vw,24px);
+}
+
+.loader-name--en,.loader-name--zh{display:none}
+html[data-lang="en"] .loader-name--en{display:flex}
+html[data-lang="zh"] .loader-name--zh{display:flex}
+.loader-name--en{
+  font-family:var(--f-display);font-weight:800;
+  font-size:clamp(44px,11vw,88px);letter-spacing:-.02em;gap:0;
+}
+.loader-name--en span:nth-child(3){animation-delay:.09s}
+.loader-name--en span:nth-child(4){animation-delay:.14s}
+.loader-name--en span:nth-child(5){animation-delay:.19s}
+
+.footer-name--en,.footer-name--zh{display:none}
+html[data-lang="en"] .footer-name--en{display:flex}
+html[data-lang="zh"] .footer-name--zh{display:flex}
+.footer-name--en{
+  font-family:var(--f-display);font-weight:800;
+  font-size:clamp(72px,19vw,270px);letter-spacing:-.03em;line-height:.86;
+  justify-content:flex-start;
+}
+
+/* 英文模式下的窄屏微调 */
+@media (max-width:760px){
+  html[data-lang="en"] .hero-name--en{flex-wrap:wrap}
+  html[data-lang="en"] .hero-latin{margin-left:0}
+}
+@media (max-width:480px){
+  .hero-char--latin{font-size:clamp(56px,19.5vw,104px)}
+  .footer-name--en{font-size:clamp(56px,18vw,110px)}
+  .loader-name--en{font-size:clamp(38px,10.5vw,60px)}
+  .nav-lang{padding:5px 8px;font-size:10.5px}
+  html[data-lang="en"] .info-row>span{width:4.6em}
+  html[data-lang="en"] .contact-big{font-size:clamp(34px,9.5vw,50px)}
+  /* 窄屏按钮：并排且不折行 */
+  .hero-actions{gap:10px}
+  .btn--primary{padding:14px 20px;font-size:14.5px}
+  .btn--ghost{padding:13px 16px;font-size:13.5px}
+}
+@media (max-width:360px){
+  .hero-char--latin{font-size:52px}
+  .footer-name--en{font-size:52px}
 }

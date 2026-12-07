@@ -1,29 +1,33 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>韩硕 Riley · 个人主页</title>
-<meta name="description" content="韩硕（Riley）的个人主页 —— 北京科技大学自动化专业在读，做双轴视觉追踪研究，正在学 C、Python 与深度学习。">
-<meta name="author" content="韩硕 Riley">
+<title>Han Shuo (Riley) · Personal Site</title>
+<meta name="description" content="Han Shuo (Riley) — Automation engineering undergraduate at the University of Science and Technology Beijing. Working on dual-axis visual tracking research, learning C, Python and deep learning.">
+<meta name="author" content="Han Shuo Riley">
 <meta name="theme-color" content="#07090e">
 <link rel="canonical" href="https://riley.dadaohuifu.cn/">
+<link rel="alternate" hreflang="en" href="https://riley.dadaohuifu.cn/?lang=en">
+<link rel="alternate" hreflang="zh-CN" href="https://riley.dadaohuifu.cn/?lang=zh">
+<link rel="alternate" hreflang="x-default" href="https://riley.dadaohuifu.cn/">
 
 <!-- Open Graph / 分享预览 -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="韩硕 Riley · 个人主页">
-<meta property="og:title" content="韩硕 Riley · 个人主页">
-<meta property="og:description" content="北京科技大学自动化专业在读，做双轴视觉追踪研究，正在学 C、Python 与深度学习。">
+<meta property="og:site_name" content="Han Shuo (Riley) · Personal Site">
+<meta property="og:title" content="Han Shuo (Riley) · Personal Site">
+<meta property="og:description" content="Automation engineering undergraduate at USTB. Working on dual-axis visual tracking research, learning C, Python and deep learning.">
 <meta property="og:url" content="https://riley.dadaohuifu.cn/">
-<meta property="og:image" content="https://riley.dadaohuifu.cn/img/og-cover.png">
+<meta property="og:image" content="https://riley.dadaohuifu.cn/img/og-cover-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="韩硕 Riley 个人主页预览图">
-<meta property="og:locale" content="zh_CN">
+<meta property="og:image:alt" content="Han Shuo (Riley) personal site preview">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="韩硕 Riley · 个人主页">
-<meta name="twitter:description" content="北京科技大学自动化专业在读，做双轴视觉追踪研究，正在学 C、Python 与深度学习。">
-<meta name="twitter:image" content="https://riley.dadaohuifu.cn/img/og-cover.png">
+<meta name="twitter:title" content="Han Shuo (Riley) · Personal Site">
+<meta name="twitter:description" content="Automation engineering undergraduate at USTB. Working on dual-axis visual tracking research, learning C, Python and deep learning.">
+<meta name="twitter:image" content="https://riley.dadaohuifu.cn/img/og-cover-en.png">
 
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <link rel="stylesheet" href="css/style.css">
@@ -33,9 +37,10 @@
 <!-- ===== 加载层 ===== -->
 <div class="loader" id="loader" aria-hidden="true">
   <div class="loader-inner">
-    <div class="loader-name"><span>韩</span><span>硕</span></div>
+    <div class="loader-name loader-name--en"><span>R</span><span>I</span><span>L</span><span>E</span><span>Y</span></div>
+    <div class="loader-name loader-name--zh"><span>韩</span><span>硕</span></div>
     <div class="loader-bar"><i id="loaderFill"></i></div>
-    <div class="loader-meta"><span>RILEY</span><span id="loaderNum">000</span></div>
+    <div class="loader-meta"><span>HAN SHUO</span><span id="loaderNum">000</span></div>
   </div>
 </div>
 
@@ -57,23 +62,26 @@
 
 <!-- ===== 导航 ===== -->
 <header class="nav" id="nav">
-  <a href="#top" class="nav-brand" data-cursor="回到顶部">
-    <span class="nav-mark">韩硕</span>
-    <span class="nav-sub">RILEY</span>
+  <a href="#top" class="nav-brand" data-i18n-cursor="hero.cursorTop">
+    <span class="nav-mark" data-i18n="nav.brand">Riley</span>
+    <span class="nav-sub" data-i18n="nav.sub">HAN SHUO</span>
   </a>
-  <nav class="nav-links" aria-label="主导航">
-    <a href="#about" data-scramble="关于"><i>01</i>关于</a>
-    <a href="#work" data-scramble="经历"><i>02</i>经历</a>
-    <a href="#projects" data-scramble="项目"><i>03</i>项目</a>
-    <a href="#skills" data-scramble="技能"><i>04</i>技能</a>
-    <a href="#contact" data-scramble="联系"><i>05</i>联系</a>
+  <nav class="nav-links" data-i18n-aria-label="aria.nav">
+    <a href="#about" data-scramble><i>01</i><span data-i18n="nav.about">About</span></a>
+    <a href="#work" data-scramble><i>02</i><span data-i18n="nav.work">Experience</span></a>
+    <a href="#projects" data-scramble><i>03</i><span data-i18n="nav.projects">Projects</span></a>
+    <a href="#skills" data-scramble><i>04</i><span data-i18n="nav.skills">Skills</span></a>
+    <a href="#contact" data-scramble><i>05</i><span data-i18n="nav.contact">Contact</span></a>
   </nav>
   <div class="nav-right">
-    <span class="nav-clock" id="clock" aria-label="当前时间">--:--:--</span>
-    <button class="nav-cmd" id="cmdOpen" aria-label="打开命令面板（Ctrl 或 Command + K）" title="Ctrl / Command + K">
+    <span class="nav-clock" id="clock" data-i18n-aria-label="aria.clock">--:--:--</span>
+    <button type="button" class="nav-lang" id="langToggle" data-i18n-aria-label="aria.lang" data-i18n-title="nav.lang">
+      <span data-lang-opt="en">EN</span><i aria-hidden="true">/</i><span data-lang-opt="zh">中</span>
+    </button>
+    <button type="button" class="nav-cmd" id="cmdOpen" data-i18n-aria-label="aria.cmd" data-i18n-title="aria.cmdTitle">
       <kbd class="kbd-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9H9zM15 9V6.5A2.5 2.5 0 1 1 17.5 9H15zM9 15v2.5A2.5 2.5 0 1 1 6.5 15H9zM15 15v2.5a2.5 2.5 0 1 0 2.5-2.5H15z"/><rect x="9" y="9" width="6" height="6"/></svg></kbd><kbd>K</kbd>
     </button>
-    <button class="nav-burger" id="burger" aria-label="打开菜单" aria-expanded="false">
+    <button type="button" class="nav-burger" id="burger" data-i18n-aria-label="aria.burger" aria-expanded="false">
       <span></span><span></span>
     </button>
   </div>
@@ -82,13 +90,18 @@
 <!-- ===== 移动端菜单 ===== -->
 <div class="menu" id="menu" aria-hidden="true">
   <nav class="menu-links">
-    <a href="#about"><i>01</i><span>关于</span></a>
-    <a href="#work"><i>02</i><span>经历</span></a>
-    <a href="#projects"><i>03</i><span>项目</span></a>
-    <a href="#skills"><i>04</i><span>技能</span></a>
-    <a href="#contact"><i>05</i><span>联系</span></a>
+    <a href="#about"><i>01</i><span data-i18n="nav.about">About</span></a>
+    <a href="#work"><i>02</i><span data-i18n="nav.work">Experience</span></a>
+    <a href="#projects"><i>03</i><span data-i18n="nav.projects">Projects</span></a>
+    <a href="#skills"><i>04</i><span data-i18n="nav.skills">Skills</span></a>
+    <a href="#contact"><i>05</i><span data-i18n="nav.contact">Contact</span></a>
   </nav>
-  <div class="menu-foot">韩硕 RILEY · 个人主页</div>
+  <div class="menu-foot">
+    <span data-i18n="menu.foot">HAN SHUO RILEY · PERSONAL SITE</span>
+    <button type="button" class="nav-lang nav-lang--menu" id="langToggleMenu" data-i18n-aria-label="aria.lang">
+      <span data-lang-opt="en">EN</span><i aria-hidden="true">/</i><span data-lang-opt="zh">中</span>
+    </button>
+  </div>
 </div>
 
 <!-- ===== 右侧章节进度 ===== -->
@@ -109,37 +122,50 @@
     <div class="hero-top">
       <div class="eyebrow">
         <span class="eyebrow-dot"></span>
-        <span class="eyebrow-text" id="typewriter">你好，我是</span>
+        <span class="eyebrow-text" id="typewriter" data-i18n="hero.hi">Hi, I'm</span>
       </div>
       <div class="hero-meta">
         <span>BEIJING · <b id="heroClock">--:--</b></span>
       </div>
     </div>
 
-    <h1 class="hero-name" id="heroName" aria-label="韩硕">
-      <span class="hero-char" data-serif>韩</span>
-      <span class="hero-char" data-serif>硕</span>
-      <span class="hero-latin">
-        <span class="hero-latin-line">RILEY</span>
+    <h1 class="hero-name" id="heroName" data-i18n-aria-label="aria.heroName">
+      <span class="hero-name--en">
+        <span class="hero-char hero-char--latin">R</span>
+        <span class="hero-char hero-char--latin">I</span>
+        <span class="hero-char hero-char--latin">L</span>
+        <span class="hero-char hero-char--latin">E</span>
+        <span class="hero-char hero-char--latin">Y</span>
+        <span class="hero-latin">
+          <span class="hero-latin-line">HAN SHUO</span>
+          <span class="hero-latin-line">AUTOMATION</span>
+        </span>
+      </span>
+      <span class="hero-name--zh">
+        <span class="hero-char" data-serif>韩</span>
+        <span class="hero-char" data-serif>硕</span>
+        <span class="hero-latin">
+          <span class="hero-latin-line">RILEY</span>
+        </span>
       </span>
     </h1>
 
     <div class="hero-bottom">
       <p class="hero-role">
-        <span class="hero-role-text">自动化专业在读 —— 正在准备 SRTP 项目，跟着导师做双轴视觉追踪。</span>
+        <span class="hero-role-text" data-i18n="hero.role">Automation engineering undergrad — preparing an SRTP project and working on dual-axis visual tracking with my advisor.</span>
       </p>
       <div class="hero-actions">
-        <a href="#work" class="btn btn--primary" data-magnetic data-cursor="看经历">
-          <span>查看经历</span>
+        <a href="#work" class="btn btn--primary" data-magnetic data-i18n-cursor="hero.cursorWork">
+          <span data-i18n="hero.btnWork">See Experience</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
-        <a href="#contact" class="btn btn--ghost" data-magnetic data-cursor="聊一聊">
-          <span>联系我</span>
+        <a href="#contact" class="btn btn--ghost" data-magnetic data-i18n-cursor="hero.cursorTalk">
+          <span data-i18n="hero.btnContact">Get in Touch</span>
         </a>
       </div>
     </div>
 
-    <a href="#about" class="scroll-hint" aria-label="向下滚动">
+    <a href="#about" class="scroll-hint" data-i18n-aria-label="aria.scroll">
       <span class="scroll-hint-line"><i></i></span>
       <span class="scroll-hint-text">SCROLL</span>
     </a>
@@ -149,46 +175,42 @@
   <section class="section" id="about">
     <div class="section-head">
       <span class="section-index">01</span>
-      <h2 class="section-title" data-serif>关于</h2>
-      <span class="section-en">ABOUT</span>
+      <h2 class="section-title" data-serif data-i18n="about.title">About</h2>
+      <span class="section-en" data-i18n="about.en">关于</span>
     </div>
 
     <div class="about">
       <div class="about-lead">
-        <p class="reveal-text" data-split>
-          我是韩硕，北京科技大学自动化专业 2026 级本科生。现在在导师指导下参与双轴视觉追踪的研究项目，同时在准备 SRTP 项目。
-        </p>
-        <p class="reveal-text reveal-text--dim" data-split>
-          这一年主要在打基础：把 C 和 Python 写扎实，开始接触深度学习。课业之外的时间基本都花在实验室和代码上 —— 这个主页用来介绍我自己，也记录正在做的事。
-        </p>
+        <p class="reveal-text" data-split data-i18n="about.p1">I'm Han Shuo (Riley), a 2026-entry undergraduate in Automation at the University of Science and Technology Beijing. I'm currently working on a dual-axis visual tracking research project under my advisor's supervision, and preparing my SRTP project.</p>
+        <p class="reveal-text reveal-text--dim" data-split data-i18n="about.p2">This year is mostly about building fundamentals: getting solid at C and Python, and starting on deep learning. Outside coursework, most of my time goes to the lab and to code — this page is here to introduce me and to keep track of what I am working on.</p>
       </div>
 
       <div class="about-side">
         <figure class="portrait" data-spot>
           <div class="portrait-frame">
-            <img src="img/riley.jpg" alt="韩硕的照片" width="300" height="400" loading="lazy" decoding="async">
+            <img src="img/riley.jpg" alt="Photo of Han Shuo" width="300" height="400" loading="lazy" decoding="async" data-i18n-alt="about.photoAlt">
           </div>
           <figcaption>
-            <b>韩硕 · Riley</b>
-            <span>北京科技大学 · 自动化</span>
+            <b data-i18n="about.name">Han Shuo · Riley</b>
+            <span data-i18n="about.school">USTB · Automation</span>
           </figcaption>
         </figure>
 
         <div class="info-card" data-spot>
-          <div class="info-row"><span>身份</span><b>自动化专业 · 本科在读</b></div>
-          <div class="info-row"><span>学校</span><b>北京科技大学</b></div>
-          <div class="info-row"><span>学年</span><b>2026 — 2030</b></div>
-          <div class="info-row"><span>关注</span><b>视觉追踪 · 深度学习 · AI 应用</b></div>
-          <div class="info-row"><span>状态</span><b><i class="status-dot"></i>开放交流与合作</b></div>
+          <div class="info-row"><span data-i18n="info.role">Role</span><b data-i18n="info.roleV">Automation · Undergraduate</b></div>
+          <div class="info-row"><span data-i18n="info.school">School</span><b data-i18n="info.schoolV">University of Science and Technology Beijing</b></div>
+          <div class="info-row"><span data-i18n="info.years">Years</span><b data-i18n="info.yearsV">2026 — 2030</b></div>
+          <div class="info-row"><span data-i18n="info.focus">Focus</span><b data-i18n="info.focusV">Visual tracking · Deep learning · AI applications</b></div>
+          <div class="info-row"><span data-i18n="info.status">Status</span><b><i class="status-dot"></i><span data-i18n="info.statusV">Open to collaboration</span></b></div>
         </div>
 
         <div class="now-card" data-spot>
-          <div class="now-title"><span>最近在</span><span class="now-en">NOW</span></div>
+          <div class="now-title"><span data-i18n="now.title">Now</span><span class="now-en">NOW</span></div>
           <ul class="now-list">
-            <li><span>做</span><b>双轴视觉追踪研究项目</b></li>
-            <li><span>备</span><b>SRTP 项目</b></li>
-            <li><span>学</span><b>C · Python · 深度学习</b></li>
-            <li><span>带</span><b>寒假科创营 AI+软件赛道小队</b></li>
+            <li><span data-i18n="now.1t">Do</span><b data-i18n="now.1v">Dual-axis visual tracking research</b></li>
+            <li><span data-i18n="now.2t">Prep</span><b data-i18n="now.2v">SRTP project</b></li>
+            <li><span data-i18n="now.3t">Learn</span><b data-i18n="now.3v">C · Python · Deep learning</b></li>
+            <li><span data-i18n="now.4t">Lead</span><b data-i18n="now.4v">Winter innovation camp team (AI + software track)</b></li>
           </ul>
         </div>
       </div>
@@ -199,40 +221,40 @@
   <section class="section" id="work">
     <div class="section-head">
       <span class="section-index">02</span>
-      <h2 class="section-title" data-serif>经历</h2>
-      <span class="section-en">EXPERIENCE</span>
+      <h2 class="section-title" data-serif data-i18n="work.title">Experience</h2>
+      <span class="section-en" data-i18n="work.en">经历</span>
     </div>
 
     <div class="timeline" id="timeline">
       <div class="timeline-line"><i id="timelineFill"></i></div>
 
       <article class="tl-item" data-spot>
-        <div class="tl-year">2026 — 至今</div>
+        <div class="tl-year" data-i18n="work.1year">2026 — Present</div>
         <div class="tl-body">
-          <h3>双轴视觉追踪研究项目</h3>
-          <div class="tl-org">导师指导 · 研究成员</div>
-          <p>在导师指导下参与双轴视觉追踪方向的研究，从基础开始学习视觉追踪与深度学习的相关方法。</p>
-          <div class="tags"><span>视觉追踪</span><span>深度学习</span><span>科研训练</span></div>
+          <h3 data-i18n="work.1h">Dual-Axis Visual Tracking Research</h3>
+          <div class="tl-org" data-i18n="work.1org">Advisor-supervised · Research member</div>
+          <p data-i18n="work.1p">Working on dual-axis visual tracking research under my advisor's supervision, learning visual tracking and deep learning methods from the ground up.</p>
+          <div class="tags"><span data-i18n="work.1t1">Visual tracking</span><span data-i18n="work.1t2">Deep learning</span><span data-i18n="work.1t3">Research training</span></div>
         </div>
       </article>
 
       <article class="tl-item" data-spot>
-        <div class="tl-year">寒假</div>
+        <div class="tl-year" data-i18n="work.2year">Winter</div>
         <div class="tl-body">
-          <h3>科创营 · AI+软件赛道</h3>
-          <div class="tl-org">小队队长</div>
-          <p>作为小队队长参加寒假科创营 AI+软件赛道，带队完成赛题。</p>
-          <div class="tags"><span>AI 应用</span><span>软件开发</span><span>团队协作</span></div>
+          <h3 data-i18n="work.2h">Innovation Camp · AI + Software Track</h3>
+          <div class="tl-org" data-i18n="work.2org">Team captain</div>
+          <p data-i18n="work.2p">Leading a team in the AI + software track of the winter innovation camp, delivering the assigned challenge.</p>
+          <div class="tags"><span data-i18n="work.2t1">AI applications</span><span data-i18n="work.2t2">Software development</span><span data-i18n="work.2t3">Teamwork</span></div>
         </div>
       </article>
 
       <article class="tl-item" data-spot>
-        <div class="tl-year">2026 — 2030</div>
+        <div class="tl-year" data-i18n="work.3year">2026 — 2030</div>
         <div class="tl-body">
-          <h3>北京科技大学 · 自动化专业</h3>
-          <div class="tl-org">本科在读</div>
-          <p>2026 年入学，预计 2030 年毕业。目前主要在学 C、Python 与深度学习基础。</p>
-          <div class="tags"><span>自动化</span><span>C</span><span>Python</span></div>
+          <h3 data-i18n="work.3h">University of Science and Technology Beijing · Automation</h3>
+          <div class="tl-org" data-i18n="work.3org">Undergraduate</div>
+          <p data-i18n="work.3p">Enrolled in 2026, expected to graduate in 2030. Currently focused on C, Python and deep learning fundamentals.</p>
+          <div class="tags"><span data-i18n="work.3t1">Automation</span><span data-i18n="work.3t2">C</span><span data-i18n="work.3t3">Python</span></div>
         </div>
       </article>
     </div>
@@ -242,8 +264,8 @@
   <section class="section" id="projects">
     <div class="section-head">
       <span class="section-index">03</span>
-      <h2 class="section-title" data-serif>项目</h2>
-      <span class="section-en">PROJECTS</span>
+      <h2 class="section-title" data-serif data-i18n="projects.title">Projects</h2>
+      <span class="section-en" data-i18n="projects.en">项目</span>
     </div>
 
     <article class="proj" data-spot>
@@ -253,16 +275,16 @@
           <span>dadaohuifu.cn</span>
         </div>
         <div class="proj-stage">
-          <img id="projMain" src="img/proj-dadaohuifu-1.jpg" alt="打道回阜队官网首页截图" width="1440" height="900" loading="lazy" decoding="async">
+          <img id="projMain" src="img/proj-dadaohuifu-1.jpg" alt="Screenshot of the Dadao Huifu team site homepage" width="1440" height="900" loading="lazy" decoding="async" data-i18n-alt="p1.alt1">
         </div>
-        <div class="proj-thumbs" role="group" aria-label="切换截图">
-          <button type="button" class="proj-thumb is-on" data-src="img/proj-dadaohuifu-1.jpg" data-alt="打道回阜队官网首页截图" data-cursor="切换" aria-label="首页">
+        <div class="proj-thumbs" role="group" data-i18n-aria-label="aria.thumbs">
+          <button type="button" class="proj-thumb is-on" data-src="img/proj-dadaohuifu-1.jpg" data-alt-key="p1.alt1" data-i18n-cursor="p1.cursorSwitch" data-i18n-aria-label="p1.thumb1">
             <img src="img/proj-dadaohuifu-1.jpg" alt="" width="1440" height="900" loading="lazy" decoding="async">
           </button>
-          <button type="button" class="proj-thumb" data-src="img/proj-dadaohuifu-2.jpg" data-alt="打道回阜队官网页面截图" data-cursor="切换" aria-label="内页">
+          <button type="button" class="proj-thumb" data-src="img/proj-dadaohuifu-2.jpg" data-alt-key="p1.alt2" data-i18n-cursor="p1.cursorSwitch" data-i18n-aria-label="p1.thumb2">
             <img src="img/proj-dadaohuifu-2.jpg" alt="" width="1440" height="900" loading="lazy" decoding="async">
           </button>
-          <button type="button" class="proj-thumb proj-thumb--m" data-src="img/proj-dadaohuifu-m.jpg" data-alt="打道回阜队官网手机端截图" data-cursor="切换" aria-label="手机端">
+          <button type="button" class="proj-thumb proj-thumb--m" data-src="img/proj-dadaohuifu-m.jpg" data-alt-key="p1.alt3" data-i18n-cursor="p1.cursorSwitch" data-i18n-aria-label="p1.thumb3">
             <img src="img/proj-dadaohuifu-m.jpg" alt="" width="780" height="1688" loading="lazy" decoding="async">
           </button>
         </div>
@@ -270,16 +292,16 @@
 
       <div class="proj-info">
         <div class="proj-no">PROJECT 01</div>
-        <h3>打道回阜队 · 小队官网</h3>
-        <div class="proj-role">建站 / 技术负责人</div>
-        <p>北京科技大学安徽分团阜阳队的寒招站点。零依赖静态生成：自己写了 Markdown 渲染器和页面模板，内容全部用 Markdown 维护，推送后由 GitHub Actions 自动构建发布到 GitHub Pages，并绑了自有域名。</p>
-        <p class="proj-sub">站点包含报考手册、答疑、资料下载与公告，另同步一份 Netlify 镜像作为备用线路。</p>
+        <h3 data-i18n="p1.h">Dadao Huifu Team · Official Site</h3>
+        <div class="proj-role" data-i18n="p1.role">Site builder / Tech lead</div>
+        <p data-i18n="p1.p">A winter-recruitment site for the Fuyang team of USTB's Anhui branch. Zero-dependency static generation: I wrote the Markdown renderer and the page templates myself, all content is maintained in Markdown, and GitHub Actions builds and publishes to GitHub Pages on every push, with a custom domain attached.</p>
+        <p class="proj-sub" data-i18n="p1.sub">The site includes admissions guides, Q&amp;A, downloadable materials and announcements, plus a Netlify mirror as a backup route.</p>
         <div class="tags">
-          <span>静态站点</span><span>Node.js</span><span>Markdown</span><span>GitHub Actions</span><span>GitHub Pages</span><span>自有域名</span>
+          <span data-i18n="p1.t1">Static site</span><span data-i18n="p1.t2">Node.js</span><span data-i18n="p1.t3">Markdown</span><span data-i18n="p1.t4">GitHub Actions</span><span data-i18n="p1.t5">GitHub Pages</span><span data-i18n="p1.t6">Custom domain</span>
         </div>
         <div class="proj-links">
-          <a href="https://dadaohuifu.cn" target="_blank" rel="noopener noreferrer" class="clink" data-magnetic data-cursor="打开"><span>访问站点</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-          <a href="https://github.com/hanshuo007/hanshuo007.github.io" target="_blank" rel="noopener noreferrer" class="clink" data-magnetic data-cursor="源码"><span>源码</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+          <a href="https://dadaohuifu.cn" target="_blank" rel="noopener noreferrer" class="clink" data-magnetic data-i18n-cursor="p1.cursorOpen"><span data-i18n="p1.link1">Visit site</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+          <a href="https://github.com/hanshuo007/hanshuo007.github.io" target="_blank" rel="noopener noreferrer" class="clink" data-magnetic data-i18n-cursor="p1.cursorSrc"><span data-i18n="p1.link2">Source</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
         </div>
       </div>
     </article>
@@ -288,23 +310,23 @@
       <div class="proj-media">
         <div class="proj-bar" aria-hidden="true">
           <i></i><i></i><i></i>
-          <span>双轴视觉追踪 · 进行中</span>
+          <span data-i18n="p2.bar">Dual-axis visual tracking · In progress</span>
         </div>
         <div class="proj-stage proj-stage--empty">
           <div class="proj-empty">
-            <span class="proj-empty-tag">PROJECT 02 · 展示位预留</span>
-            <p>项目仍在推进，成果、截图与演示链接待后续补充</p>
+            <span class="proj-empty-tag" data-i18n="p2.emptyTag">PROJECT 02 · Slot reserved</span>
+            <p data-i18n="p2.emptyP">The project is still in progress — results, screenshots and a demo link will be added later.</p>
           </div>
         </div>
       </div>
 
       <div class="proj-info">
         <div class="proj-no">PROJECT 02</div>
-        <h3>双轴视觉追踪研究项目</h3>
-        <div class="proj-role">研究成员 · 导师指导</div>
-        <p>在导师指导下参与双轴视觉追踪方向的研究，从基础开始学习视觉追踪与深度学习的相关方法。目前项目仍在推进中。</p>
+        <h3 data-i18n="p2.h">Dual-Axis Visual Tracking Research</h3>
+        <div class="proj-role" data-i18n="p2.role">Research member · Advisor-supervised</div>
+        <p data-i18n="p2.p">Working on dual-axis visual tracking research under my advisor's supervision, learning visual tracking and deep learning methods from the ground up. The project is ongoing.</p>
         <div class="tags">
-          <span>视觉追踪</span><span>深度学习</span><span>科研训练</span><span>进行中</span>
+          <span data-i18n="p2.t1">Visual tracking</span><span data-i18n="p2.t2">Deep learning</span><span data-i18n="p2.t3">Research training</span><span data-i18n="p2.t4">In progress</span>
         </div>
       </div>
     </article>
@@ -314,41 +336,41 @@
   <section class="section" id="skills">
     <div class="section-head">
       <span class="section-index">04</span>
-      <h2 class="section-title" data-serif>技能</h2>
-      <span class="section-en">SKILLS</span>
+      <h2 class="section-title" data-serif data-i18n="skills.title">Skills</h2>
+      <span class="section-en" data-i18n="skills.en">技能</span>
     </div>
 
     <div class="skills">
       <div class="skill-card" data-spot>
         <div class="skill-no">A</div>
-        <h3>编程语言</h3>
-        <p class="skill-desc">从语法到能独立写出完整的小程序，现在还在把基础打扎实。</p>
+        <h3 data-i18n="sA.h">Programming Languages</h3>
+        <p class="skill-desc" data-i18n="sA.desc">From syntax to being able to write complete small programs on my own — still focused on building a solid foundation.</p>
         <div class="chips">
-          <span>C</span><span>Python</span>
+          <span data-i18n="sA.c1">C</span><span data-i18n="sA.c2">Python</span>
         </div>
       </div>
       <div class="skill-card" data-spot>
         <div class="skill-no">B</div>
-        <h3>机器学习</h3>
-        <p class="skill-desc">刚开始接触深度学习，跟着项目边做边学，重点在视觉方向。</p>
+        <h3 data-i18n="sB.h">Machine Learning</h3>
+        <p class="skill-desc" data-i18n="sB.desc">Just getting started with deep learning, learning as I go through the project, with a focus on vision.</p>
         <div class="chips">
-          <span>深度学习</span><span>视觉追踪</span><span>AI 应用</span>
+          <span data-i18n="sB.c1">Deep learning</span><span data-i18n="sB.c2">Visual tracking</span><span data-i18n="sB.c3">AI applications</span>
         </div>
       </div>
       <div class="skill-card" data-spot>
         <div class="skill-no">C</div>
-        <h3>科研与协作</h3>
-        <p class="skill-desc">在导师指导下做研究，也在学怎么把一件事从头做扎实。</p>
+        <h3 data-i18n="sC.h">Research &amp; Collaboration</h3>
+        <p class="skill-desc" data-i18n="sC.desc">Doing research under my advisor's supervision, and learning how to see one thing through properly.</p>
         <div class="chips">
-          <span>SRTP 项目</span><span>双轴视觉追踪</span><span>科创营带队</span>
+          <span data-i18n="sC.c1">SRTP project</span><span data-i18n="sC.c2">Dual-axis visual tracking</span><span data-i18n="sC.c3">Leading a camp team</span>
         </div>
       </div>
       <div class="skill-card" data-spot>
         <div class="skill-no">D</div>
-        <h3>前端与工程化</h3>
-        <p class="skill-desc">做站点时用到的技术栈：自己写页面和构建脚本，推送后自动构建发布。</p>
+        <h3 data-i18n="sD.h">Frontend &amp; Tooling</h3>
+        <p class="skill-desc" data-i18n="sD.desc">The stack I use to build sites: writing the pages and the build scripts myself, then building and publishing automatically on push.</p>
         <div class="chips">
-          <span>HTML / CSS / JS</span><span>Node.js</span><span>GitHub Actions</span><span>GitHub Pages</span>
+          <span data-i18n="sD.c1">HTML / CSS / JS</span><span data-i18n="sD.c2">Node.js</span><span data-i18n="sD.c3">GitHub Actions</span><span data-i18n="sD.c4">GitHub Pages</span>
         </div>
       </div>
     </div>
@@ -365,27 +387,27 @@
   <section class="section section--contact" id="contact">
     <div class="section-head">
       <span class="section-index">05</span>
-      <h2 class="section-title" data-serif>联系</h2>
-      <span class="section-en">CONTACT</span>
+      <h2 class="section-title" data-serif data-i18n="contact.title">Contact</h2>
+      <span class="section-en" data-i18n="contact.en">联系</span>
     </div>
 
     <div class="contact">
-      <h3 class="contact-big">有想法，<br>一起聊聊？</h3>
+      <h3 class="contact-big" data-i18n-html="contact.big">Have an idea?<br>Let's talk.</h3>
       <div class="contact-mail">
-        <button class="mail-btn" id="copyMail" data-magnetic data-copy="cryingman7399@agent.qq.com" data-cursor="复制">
+        <button type="button" class="mail-btn" id="copyMail" data-magnetic data-copy="cryingman7399@agent.qq.com" data-i18n-cursor="contact.cursorCopy">
           <span class="mail-addr">cryingman7399@agent.qq.com</span>
           <span class="mail-hint">
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
-            点击复制
+            <span data-i18n="contact.mailHint">Click to copy</span>
           </span>
         </button>
       </div>
       <div class="contact-links">
-        <a href="mailto:cryingman7399@agent.qq.com" class="clink" data-magnetic data-cursor="发邮件"><span>发送邮件</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-        <a href="https://github.com/hanshuo007" target="_blank" rel="noopener noreferrer" class="clink" data-scramble="GitHub"><span>GitHub</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-        <button type="button" class="clink" data-copy="hs19856872203" data-cursor="复制"><span>微信</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
+        <a href="mailto:cryingman7399@agent.qq.com" class="clink" data-magnetic data-i18n-cursor="contact.cursorMail"><span data-i18n="contact.send">Send email</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        <a href="https://github.com/hanshuo007" target="_blank" rel="noopener noreferrer" class="clink" data-scramble><span>GitHub</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        <button type="button" class="clink" data-copy="hs19856872203" data-i18n-cursor="contact.cursorCopy"><span data-i18n="contact.wechat">WeChat</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
       </div>
-      <p class="contact-note">邮箱与微信点击即可复制，也可以直接点「发送邮件」打开邮件客户端。</p>
+      <p class="contact-note" data-i18n="contact.note">Click the email or WeChat to copy it, or hit “Send email” to open your mail client.</p>
     </div>
   </section>
 
@@ -393,13 +415,16 @@
 
 <!-- ===== 页脚 ===== -->
 <footer class="footer">
-  <div class="footer-name" aria-hidden="true">
+  <div class="footer-name footer-name--en" aria-hidden="true">
+    <span>RILEY</span>
+  </div>
+  <div class="footer-name footer-name--zh" aria-hidden="true">
     <span data-serif>韩</span><span data-serif>硕</span>
   </div>
   <div class="footer-meta">
-    <span>© <b id="year">2026</b> 韩硕 Riley</span>
-    <span>个人主页 · 持续更新</span>
-    <a href="#top" class="footer-top" data-cursor="回到顶部">回到顶部<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+    <span>© <b id="year">2026</b> <span data-i18n="footer.copy">Han Shuo Riley</span></span>
+    <span data-i18n="footer.tag">Personal site · Updated regularly</span>
+    <a href="#top" class="footer-top" data-i18n-cursor="hero.cursorTop"><span data-i18n="footer.top">Back to top</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
   </div>
 </footer>
 
@@ -407,22 +432,23 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- ===== 命令面板（挂载在 body 最外层，避免受祖先层叠上下文影响） ===== -->
-<div class="cmd" id="cmd" aria-hidden="true" role="dialog" aria-modal="true" aria-label="命令面板">
+<div class="cmd" id="cmd" aria-hidden="true" role="dialog" aria-modal="true" data-i18n-aria-label="aria.cmdPanel">
   <div class="cmd-backdrop" id="cmdBackdrop"></div>
   <div class="cmd-panel">
     <div class="cmd-input">
       <span class="cmd-prompt" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
-      <input type="text" id="cmdInput" placeholder="输入命令或搜索…" autocomplete="off" spellcheck="false" aria-label="搜索命令">
+      <input type="text" id="cmdInput" placeholder="Type a command or search…" autocomplete="off" spellcheck="false" data-i18n-aria-label="aria.cmdInput" data-i18n-placeholder="cmd.placeholder">
       <kbd>ESC</kbd>
     </div>
     <ul class="cmd-list" id="cmdList"></ul>
     <div class="cmd-foot">
-      <span><kbd class="kbd-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></kbd><kbd class="kbd-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></kbd> 选择</span>
-      <span><kbd class="kbd-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M19 6v6a2 2 0 0 1-2 2H6M10 10l-4 4 4 4"/></svg></kbd> 执行</span>
+      <span><kbd class="kbd-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></kbd><kbd class="kbd-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></kbd> <span data-i18n="cmd.select">select</span></span>
+      <span><kbd class="kbd-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M19 6v6a2 2 0 0 1-2 2H6M10 10l-4 4 4 4"/></svg></kbd> <span data-i18n="cmd.run">run</span></span>
     </div>
   </div>
 </div>
 
+<script src="js/i18n.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

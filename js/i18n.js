@@ -1,0 +1,472 @@
+/* =========================================================
+   韩硕 · 个人主页 —— 双语词典（中 / EN）
+   默认英文；?lang=zh|en 可强制指定；选择会记在 localStorage
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var DICT = {
+    en: {
+      'meta.title': 'Han Shuo (Riley) · Personal Site',
+      'meta.desc': 'Han Shuo (Riley) — Automation engineering undergraduate at the University of Science and Technology Beijing. Working on dual-axis visual tracking research, learning C, Python and deep learning.',
+
+      'aria.nav': 'Main navigation',
+      'aria.clock': 'Current time',
+      'aria.cmd': 'Open command palette (Ctrl or Command + K)',
+      'aria.cmdTitle': 'Ctrl / Command + K',
+      'aria.burger': 'Open menu',
+      'aria.cmdPanel': 'Command palette',
+      'aria.cmdInput': 'Search commands',
+      'aria.thumbs': 'Switch screenshot',
+      'aria.top': 'Back to top',
+      'aria.lang': 'Switch language',
+      'aria.scroll': 'Scroll down',
+      'aria.heroName': 'Han Shuo, Riley',
+      'aria.loader': 'Loading',
+
+      'nav.brand': 'Riley',
+      'nav.sub': 'HAN SHUO',
+      'nav.about': 'About',
+      'nav.work': 'Experience',
+      'nav.projects': 'Projects',
+      'nav.skills': 'Skills',
+      'nav.contact': 'Contact',
+      'nav.lang': 'Switch language',
+      'menu.foot': 'HAN SHUO RILEY · PERSONAL SITE',
+
+      'hero.hi': "Hi, I'm",
+      'hero.role': 'Automation engineering undergrad — preparing an SRTP project and working on dual-axis visual tracking with my advisor.',
+      'hero.btnWork': 'See Experience',
+      'hero.btnContact': 'Get in Touch',
+      'hero.cursorWork': 'Experience',
+      'hero.cursorTalk': "Let's talk",
+      'hero.scroll': 'SCROLL',
+      'hero.cursorTop': 'Back to top',
+
+      'about.title': 'About',
+      'about.en': '关于',
+      'about.p1': "I'm Han Shuo (Riley), a 2026-entry undergraduate in Automation at the University of Science and Technology Beijing. I'm currently working on a dual-axis visual tracking research project under my advisor's supervision, and preparing my SRTP project.",
+      'about.p2': 'This year is mostly about building fundamentals: getting solid at C and Python, and starting on deep learning. Outside coursework, most of my time goes to the lab and to code — this page is here to introduce me and to keep track of what I am working on.',
+      'about.name': 'Han Shuo · Riley',
+      'about.school': 'USTB · Automation',
+      'about.photoAlt': 'Photo of Han Shuo',
+
+      'info.role': 'Role',
+      'info.roleV': 'Automation · Undergraduate',
+      'info.school': 'School',
+      'info.schoolV': 'University of Science and Technology Beijing',
+      'info.years': 'Years',
+      'info.yearsV': '2026 — 2030',
+      'info.focus': 'Focus',
+      'info.focusV': 'Visual tracking · Deep learning · AI applications',
+      'info.status': 'Status',
+      'info.statusV': 'Open to collaboration',
+
+      'now.title': 'Now',
+      'now.1t': 'Do',
+      'now.1v': 'Dual-axis visual tracking research',
+      'now.2t': 'Prep',
+      'now.2v': 'SRTP project',
+      'now.3t': 'Learn',
+      'now.3v': 'C · Python · Deep learning',
+      'now.4t': 'Lead',
+      'now.4v': 'Winter innovation camp team (AI + software track)',
+
+      'work.title': 'Experience',
+      'work.en': '经历',
+      'work.1year': '2026 — Present',
+      'work.1h': 'Dual-Axis Visual Tracking Research',
+      'work.1org': 'Advisor-supervised · Research member',
+      'work.1p': 'Working on dual-axis visual tracking research under my advisor\'s supervision, learning visual tracking and deep learning methods from the ground up.',
+      'work.1t1': 'Visual tracking',
+      'work.1t2': 'Deep learning',
+      'work.1t3': 'Research training',
+      'work.2year': 'Winter',
+      'work.2h': 'Innovation Camp · AI + Software Track',
+      'work.2org': 'Team captain',
+      'work.2p': 'Leading a team in the AI + software track of the winter innovation camp, delivering the assigned challenge.',
+      'work.2t1': 'AI applications',
+      'work.2t2': 'Software development',
+      'work.2t3': 'Teamwork',
+      'work.3year': '2026 — 2030',
+      'work.3h': 'University of Science and Technology Beijing · Automation',
+      'work.3org': 'Undergraduate',
+      'work.3p': 'Enrolled in 2026, expected to graduate in 2030. Currently focused on C, Python and deep learning fundamentals.',
+      'work.3t1': 'Automation',
+      'work.3t2': 'C',
+      'work.3t3': 'Python',
+
+      'projects.title': 'Projects',
+      'projects.en': '项目',
+      'p1.h': 'Dadao Huifu Team · Official Site',
+      'p1.role': 'Site builder / Tech lead',
+      'p1.p': "A winter-recruitment site for the Fuyang team of USTB's Anhui branch. Zero-dependency static generation: I wrote the Markdown renderer and the page templates myself, all content is maintained in Markdown, and GitHub Actions builds and publishes to GitHub Pages on every push, with a custom domain attached.",
+      'p1.sub': 'The site includes admissions guides, Q&A, downloadable materials and announcements, plus a Netlify mirror as a backup route.',
+      'p1.t1': 'Static site',
+      'p1.t2': 'Node.js',
+      'p1.t3': 'Markdown',
+      'p1.t4': 'GitHub Actions',
+      'p1.t5': 'GitHub Pages',
+      'p1.t6': 'Custom domain',
+      'p1.link1': 'Visit site',
+      'p1.link2': 'Source',
+      'p1.cursorOpen': 'Open',
+      'p1.cursorSrc': 'Source',
+      'p1.alt1': 'Screenshot of the Dadao Huifu team site homepage',
+      'p1.alt2': 'Screenshot of an inner page of the Dadao Huifu team site',
+      'p1.alt3': 'Mobile screenshot of the Dadao Huifu team site',
+      'p1.thumb1': 'Homepage',
+      'p1.thumb2': 'Inner page',
+      'p1.thumb3': 'Mobile',
+      'p1.cursorSwitch': 'Switch',
+      'p2.bar': 'Dual-axis visual tracking · In progress',
+      'p2.emptyTag': 'PROJECT 02 · Slot reserved',
+      'p2.emptyP': 'The project is still in progress — results, screenshots and a demo link will be added later.',
+      'p2.h': 'Dual-Axis Visual Tracking Research',
+      'p2.role': 'Research member · Advisor-supervised',
+      'p2.p': "Working on dual-axis visual tracking research under my advisor's supervision, learning visual tracking and deep learning methods from the ground up. The project is ongoing.",
+      'p2.t1': 'Visual tracking',
+      'p2.t2': 'Deep learning',
+      'p2.t3': 'Research training',
+      'p2.t4': 'In progress',
+
+      'skills.title': 'Skills',
+      'skills.en': '技能',
+      'sA.h': 'Programming Languages',
+      'sA.desc': 'From syntax to being able to write complete small programs on my own — still focused on building a solid foundation.',
+      'sA.c1': 'C',
+      'sA.c2': 'Python',
+      'sB.h': 'Machine Learning',
+      'sB.desc': 'Just getting started with deep learning, learning as I go through the project, with a focus on vision.',
+      'sB.c1': 'Deep learning',
+      'sB.c2': 'Visual tracking',
+      'sB.c3': 'AI applications',
+      'sC.h': 'Research & Collaboration',
+      'sC.desc': "Doing research under my advisor's supervision, and learning how to see one thing through properly.",
+      'sC.c1': 'SRTP project',
+      'sC.c2': 'Dual-axis visual tracking',
+      'sC.c3': 'Leading a camp team',
+      'sD.h': 'Frontend & Tooling',
+      'sD.desc': 'The stack I use to build sites: writing the pages and the build scripts myself, then building and publishing automatically on push.',
+      'sD.c1': 'HTML / CSS / JS',
+      'sD.c2': 'Node.js',
+      'sD.c3': 'GitHub Actions',
+      'sD.c4': 'GitHub Pages',
+
+      'contact.title': 'Contact',
+      'contact.en': '联系',
+      'contact.big': 'Have an idea?<br>Let\'s talk.',
+      'contact.mailHint': 'Click to copy',
+      'contact.cursorCopy': 'Copy',
+      'contact.send': 'Send email',
+      'contact.cursorMail': 'Email',
+      'contact.wechat': 'WeChat',
+      'contact.note': 'Click the email or WeChat to copy it, or hit “Send email” to open your mail client.',
+
+      'footer.copy': 'Han Shuo Riley',
+      'footer.tag': 'Personal site · Updated regularly',
+      'footer.top': 'Back to top',
+
+      'cmd.placeholder': 'Type a command or search…',
+      'cmd.select': 'select',
+      'cmd.run': 'run',
+      'cmd.empty': 'No matching commands',
+      'cmd.goAbout': 'Go to · About',
+      'cmd.goWork': 'Go to · Experience',
+      'cmd.goProjects': 'Go to · Projects',
+      'cmd.goSkills': 'Go to · Skills',
+      'cmd.goContact': 'Go to · Contact',
+      'cmd.copyMail': 'Copy email',
+      'cmd.copyMailSub': 'Copy',
+      'cmd.copyWechat': 'Copy WeChat ID',
+      'cmd.copyWechatSub': 'WeChat',
+      'cmd.openGithub': 'Open GitHub',
+      'cmd.openProj': 'Open · Dadao Huifu team site',
+      'cmd.openProjSub': 'Project',
+      'cmd.top': 'Back to top',
+      'cmd.topSub': 'Top',
+      'cmd.lang': 'Switch language · 中文',
+      'cmd.langSub': 'Language',
+
+      'toast.copied': 'Copied: ',
+      'toast.copyFail': 'Copy failed — please copy manually'
+    },
+
+    zh: {
+      'meta.title': '韩硕 Riley · 个人主页',
+      'meta.desc': '韩硕（Riley）的个人主页 —— 北京科技大学自动化专业在读，做双轴视觉追踪研究，正在学 C、Python 与深度学习。',
+
+      'aria.nav': '主导航',
+      'aria.clock': '当前时间',
+      'aria.cmd': '打开命令面板（Ctrl 或 Command + K）',
+      'aria.cmdTitle': 'Ctrl / Command + K',
+      'aria.burger': '打开菜单',
+      'aria.cmdPanel': '命令面板',
+      'aria.cmdInput': '搜索命令',
+      'aria.thumbs': '切换截图',
+      'aria.top': '回到顶部',
+      'aria.lang': '切换语言',
+      'aria.scroll': '向下滚动',
+      'aria.heroName': '韩硕 Riley',
+      'aria.loader': '加载中',
+
+      'nav.brand': '韩硕',
+      'nav.sub': 'RILEY',
+      'nav.about': '关于',
+      'nav.work': '经历',
+      'nav.projects': '项目',
+      'nav.skills': '技能',
+      'nav.contact': '联系',
+      'nav.lang': '切换语言',
+      'menu.foot': '韩硕 RILEY · 个人主页',
+
+      'hero.hi': '你好，我是',
+      'hero.role': '自动化专业在读 —— 正在准备 SRTP 项目，跟着导师做双轴视觉追踪。',
+      'hero.btnWork': '查看经历',
+      'hero.btnContact': '联系我',
+      'hero.cursorWork': '看经历',
+      'hero.cursorTalk': '聊一聊',
+      'hero.scroll': 'SCROLL',
+      'hero.cursorTop': '回到顶部',
+
+      'about.title': '关于',
+      'about.en': 'ABOUT',
+      'about.p1': '我是韩硕，北京科技大学自动化专业 2026 级本科生。现在在导师指导下参与双轴视觉追踪的研究项目，同时在准备 SRTP 项目。',
+      'about.p2': '这一年主要在打基础：把 C 和 Python 写扎实，开始接触深度学习。课业之外的时间基本都花在实验室和代码上 —— 这个主页用来介绍我自己，也记录正在做的事。',
+      'about.name': '韩硕 · Riley',
+      'about.school': '北京科技大学 · 自动化',
+      'about.photoAlt': '韩硕的照片',
+
+      'info.role': '身份',
+      'info.roleV': '自动化专业 · 本科在读',
+      'info.school': '学校',
+      'info.schoolV': '北京科技大学',
+      'info.years': '学年',
+      'info.yearsV': '2026 — 2030',
+      'info.focus': '关注',
+      'info.focusV': '视觉追踪 · 深度学习 · AI 应用',
+      'info.status': '状态',
+      'info.statusV': '开放交流与合作',
+
+      'now.title': '最近在',
+      'now.1t': '做',
+      'now.1v': '双轴视觉追踪研究项目',
+      'now.2t': '备',
+      'now.2v': 'SRTP 项目',
+      'now.3t': '学',
+      'now.3v': 'C · Python · 深度学习',
+      'now.4t': '带',
+      'now.4v': '寒假科创营 AI+软件赛道小队',
+
+      'work.title': '经历',
+      'work.en': 'EXPERIENCE',
+      'work.1year': '2026 — 至今',
+      'work.1h': '双轴视觉追踪研究项目',
+      'work.1org': '导师指导 · 研究成员',
+      'work.1p': '在导师指导下参与双轴视觉追踪方向的研究，从基础开始学习视觉追踪与深度学习的相关方法。',
+      'work.1t1': '视觉追踪',
+      'work.1t2': '深度学习',
+      'work.1t3': '科研训练',
+      'work.2year': '寒假',
+      'work.2h': '科创营 · AI+软件赛道',
+      'work.2org': '小队队长',
+      'work.2p': '作为小队队长参加寒假科创营 AI+软件赛道，带队完成赛题。',
+      'work.2t1': 'AI 应用',
+      'work.2t2': '软件开发',
+      'work.2t3': '团队协作',
+      'work.3year': '2026 — 2030',
+      'work.3h': '北京科技大学 · 自动化专业',
+      'work.3org': '本科在读',
+      'work.3p': '2026 年入学，预计 2030 年毕业。目前主要在学 C、Python 与深度学习基础。',
+      'work.3t1': '自动化',
+      'work.3t2': 'C',
+      'work.3t3': 'Python',
+
+      'projects.title': '项目',
+      'projects.en': 'PROJECTS',
+      'p1.h': '打道回阜队 · 小队官网',
+      'p1.role': '建站 / 技术负责人',
+      'p1.p': '北京科技大学安徽分团阜阳队的寒招站点。零依赖静态生成：自己写了 Markdown 渲染器和页面模板，内容全部用 Markdown 维护，推送后由 GitHub Actions 自动构建发布到 GitHub Pages，并绑了自有域名。',
+      'p1.sub': '站点包含报考手册、答疑、资料下载与公告，另同步一份 Netlify 镜像作为备用线路。',
+      'p1.t1': '静态站点',
+      'p1.t2': 'Node.js',
+      'p1.t3': 'Markdown',
+      'p1.t4': 'GitHub Actions',
+      'p1.t5': 'GitHub Pages',
+      'p1.t6': '自有域名',
+      'p1.link1': '访问站点',
+      'p1.link2': '源码',
+      'p1.cursorOpen': '打开',
+      'p1.cursorSrc': '源码',
+      'p1.alt1': '打道回阜队官网首页截图',
+      'p1.alt2': '打道回阜队官网页面截图',
+      'p1.alt3': '打道回阜队官网手机端截图',
+      'p1.thumb1': '首页',
+      'p1.thumb2': '内页',
+      'p1.thumb3': '手机端',
+      'p1.cursorSwitch': '切换',
+      'p2.bar': '双轴视觉追踪 · 进行中',
+      'p2.emptyTag': 'PROJECT 02 · 展示位预留',
+      'p2.emptyP': '项目仍在推进，成果、截图与演示链接待后续补充',
+      'p2.h': '双轴视觉追踪研究项目',
+      'p2.role': '研究成员 · 导师指导',
+      'p2.p': '在导师指导下参与双轴视觉追踪方向的研究，从基础开始学习视觉追踪与深度学习的相关方法。目前项目仍在推进中。',
+      'p2.t1': '视觉追踪',
+      'p2.t2': '深度学习',
+      'p2.t3': '科研训练',
+      'p2.t4': '进行中',
+
+      'skills.title': '技能',
+      'skills.en': 'SKILLS',
+      'sA.h': '编程语言',
+      'sA.desc': '从语法到能独立写出完整的小程序，现在还在把基础打扎实。',
+      'sA.c1': 'C',
+      'sA.c2': 'Python',
+      'sB.h': '机器学习',
+      'sB.desc': '刚开始接触深度学习，跟着项目边做边学，重点在视觉方向。',
+      'sB.c1': '深度学习',
+      'sB.c2': '视觉追踪',
+      'sB.c3': 'AI 应用',
+      'sC.h': '科研与协作',
+      'sC.desc': '在导师指导下做研究，也在学怎么把一件事从头做扎实。',
+      'sC.c1': 'SRTP 项目',
+      'sC.c2': '双轴视觉追踪',
+      'sC.c3': '科创营带队',
+      'sD.h': '前端与工程化',
+      'sD.desc': '做站点时用到的技术栈：自己写页面和构建脚本，推送后自动构建发布。',
+      'sD.c1': 'HTML / CSS / JS',
+      'sD.c2': 'Node.js',
+      'sD.c3': 'GitHub Actions',
+      'sD.c4': 'GitHub Pages',
+
+      'contact.title': '联系',
+      'contact.en': 'CONTACT',
+      'contact.big': '有想法，<br>一起聊聊？',
+      'contact.mailHint': '点击复制',
+      'contact.cursorCopy': '复制',
+      'contact.send': '发送邮件',
+      'contact.cursorMail': '发邮件',
+      'contact.wechat': '微信',
+      'contact.note': '邮箱与微信点击即可复制，也可以直接点「发送邮件」打开邮件客户端。',
+
+      'footer.copy': '韩硕 Riley',
+      'footer.tag': '个人主页 · 持续更新',
+      'footer.top': '回到顶部',
+
+      'cmd.placeholder': '输入命令或搜索…',
+      'cmd.select': '选择',
+      'cmd.run': '执行',
+      'cmd.empty': '没有匹配的命令',
+      'cmd.goAbout': '跳到 · 关于',
+      'cmd.goWork': '跳到 · 经历',
+      'cmd.goProjects': '跳到 · 项目',
+      'cmd.goSkills': '跳到 · 技能',
+      'cmd.goContact': '跳到 · 联系',
+      'cmd.copyMail': '复制邮箱',
+      'cmd.copyMailSub': '复制',
+      'cmd.copyWechat': '复制微信号',
+      'cmd.copyWechatSub': '微信',
+      'cmd.openGithub': '打开 GitHub',
+      'cmd.openProj': '打开 · 打道回阜队官网',
+      'cmd.openProjSub': '项目',
+      'cmd.top': '回到顶部',
+      'cmd.topSub': '顶部',
+      'cmd.lang': '切换语言 · English',
+      'cmd.langSub': '语言',
+
+      'toast.copied': '已复制：',
+      'toast.copyFail': '复制失败，请手动复制'
+    }
+  };
+
+  var KEY = 'hs_lang';
+  var lang = 'en';
+
+  try {
+    var q = new URLSearchParams(window.location.search).get('lang');
+    var saved = window.localStorage.getItem(KEY);
+    if (q === 'zh' || q === 'en') lang = q;
+    else if (saved === 'zh' || saved === 'en') lang = saved;
+  } catch (e) { /* 隐私模式下存储不可用，用默认语言 */ }
+
+  function t(key) {
+    var d = DICT[lang] || DICT.en;
+    return (key in d) ? d[key] : ((key in DICT.en) ? DICT.en[key] : key);
+  }
+
+  // 属性映射：data-i18n-xxx → 目标属性名
+  var ATTRS = {
+    'aria-label': 'aria-label',
+    'title': 'title',
+    'placeholder': 'placeholder',
+    'alt': 'alt',
+    'cursor': 'data-cursor'
+  };
+
+  function apply(target) {
+    var root = target || document;
+    document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+    document.documentElement.setAttribute('data-lang', lang);
+
+    Array.prototype.forEach.call(root.querySelectorAll('[data-i18n]'), function (el) {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('[data-i18n-html]'), function (el) {
+      el.innerHTML = t(el.getAttribute('data-i18n-html'));
+    });
+    Object.keys(ATTRS).forEach(function (k) {
+      Array.prototype.forEach.call(root.querySelectorAll('[data-i18n-' + k + ']'), function (el) {
+        el.setAttribute(ATTRS[k], t(el.getAttribute('data-i18n-' + k)));
+      });
+    });
+
+    // 标题与分享元信息
+    document.title = t('meta.title');
+    var metas = {
+      'meta[name="description"]': 'content',
+      'meta[property="og:title"]': 'content',
+      'meta[property="og:description"]': 'content',
+      'meta[name="twitter:title"]': 'content',
+      'meta[name="twitter:description"]': 'content'
+    };
+    Object.keys(metas).forEach(function (sel) {
+      var m = document.querySelector(sel);
+      if (m) m.setAttribute('content', t(sel.indexOf('description') > -1 ? 'meta.desc' : 'meta.title'));
+    });
+    var ogl = document.querySelector('meta[property="og:locale"]');
+    if (ogl) ogl.setAttribute('content', lang === 'zh' ? 'zh_CN' : 'en_US');
+
+    // 分享预览图随语言切换
+    var ogImg = lang === 'zh' ? 'https://riley.dadaohuifu.cn/img/og-cover.png'
+                             : 'https://riley.dadaohuifu.cn/img/og-cover-en.png';
+    ['meta[property="og:image"]', 'meta[name="twitter:image"]'].forEach(function (sel) {
+      var m = document.querySelector(sel);
+      if (m) m.setAttribute('content', ogImg);
+    });
+    var ogAlt = document.querySelector('meta[property="og:image:alt"]');
+    if (ogAlt) ogAlt.setAttribute('content', lang === 'zh' ? '韩硕 Riley 个人主页预览图' : 'Han Shuo (Riley) personal site preview');
+
+    // 语言开关高亮
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lang-opt]'), function (el) {
+      el.classList.toggle('is-on', el.getAttribute('data-lang-opt') === lang);
+    });
+  }
+
+  function set(next) {
+    if (next !== 'zh' && next !== 'en') return;
+    lang = next;
+    try { window.localStorage.setItem(KEY, lang); } catch (e) { /* ignore */ }
+    apply();
+    try {
+      window.dispatchEvent(new CustomEvent('hs:langchange', { detail: { lang: lang } }));
+    } catch (e) {
+      var ev = document.createEvent('Event');
+      ev.initEvent('hs:langchange', true, true);
+      window.dispatchEvent(ev);
+    }
+  }
+
+  function toggle() { set(lang === 'en' ? 'zh' : 'en'); }
+
+  window.HS_I18N = { t: t, apply: apply, set: set, toggle: toggle, get lang() { return lang; }, DICT: DICT };
+})();

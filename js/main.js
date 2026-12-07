@@ -11,6 +11,12 @@
   var lerp = function (a, b, t) { return a + (b - a) * t; };
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
+  /* ---------------- 双语 ---------------- */
+  var I18N = window.HS_I18N;
+  function t(key) { return I18N ? I18N.t(key) : key; }
+  // 先按当前语言把文案铺好，后面的拆分 / 乱码 / 打字机才能拿到正确文本
+  if (I18N) I18N.apply();
+
   /* ---------------- 加载层 ---------------- */
   var loader = $('#loader');
   var fill = $('#loaderFill');
@@ -168,8 +174,8 @@
   }
   $$('[data-scramble]').forEach(function (el) {
     var target = el.querySelector('span') || el;
-    var orig = target.textContent;
-    el.addEventListener('mouseenter', function () { scramble(target, orig); });
+    // 每次悬停都重新读取文本，语言切换后无需重新绑定
+    el.addEventListener('mouseenter', function () { scramble(target, target.textContent); });
   });
 
   /* ---------------- 逐词点亮（关于段落） ---------------- */
@@ -193,7 +199,8 @@
     el.appendChild(frag);
   }
   $$('[data-split]').forEach(splitText);
-
+  // 语言切换后文案被整体替换，需要重新拆词
+  function resplit() { $$('[data-split]').forEach(splitText); }
   function lightText() {
     $$('[data-split]').forEach(function (el) {
       var r = el.getBoundingClientRect();
@@ -380,7 +387,8 @@
     btn.addEventListener('click', function () {
       if (!projMain || btn.classList.contains('is-on')) return;
       var src = btn.getAttribute('data-src');
-      var alt = btn.getAttribute('data-alt') || '';
+      var altKey = btn.getAttribute('data-alt-key');
+      var alt = altKey ? t(altKey) : (btn.getAttribute('data-alt') || '');
       $$('.proj-thumb').forEach(function (b) { b.classList.toggle('is-on', b === btn); });
       if (projStage) projStage.classList.add('is-swapping');
       setTimeout(function () {
@@ -412,14 +420,14 @@
   $$('[data-copy]').forEach(function (el) {
     el.addEventListener('click', function () {
       var text = el.getAttribute('data-copy');
-      copyText(text, function () { showToast('已复制：' + text); });
+      copyText(text, function () { showToast(t('toast.copied') + text); });
     });
   });
   function fallback(text, cb) {
     var ta = document.createElement('textarea');
     ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); cb(); } catch (e) { showToast('复制失败，请手动复制'); }
+    try { document.execCommand('copy'); cb(); } catch (e) { showToast(t('toast.copyFail')); }
     document.body.removeChild(ta);
   }
 
@@ -443,18 +451,24 @@
     up: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>'
   };
 
-  var COMMANDS = [
-    { icon: '01', label: '跳到 · 关于', sub: '关于', act: function () { go('#about'); } },
-    { icon: '02', label: '跳到 · 经历', sub: '经历', act: function () { go('#work'); } },
-    { icon: '03', label: '跳到 · 项目', sub: '项目', act: function () { go('#projects'); } },
-    { icon: '04', label: '跳到 · 技能', sub: '技能', act: function () { go('#skills'); } },
-    { icon: '05', label: '跳到 · 联系', sub: '联系', act: function () { go('#contact'); } },
-    { icon: ICO.cmd, label: '复制邮箱', sub: '复制', act: function () { if (copyBtn) copyBtn.click(); } },
-    { icon: ICO.cmd, label: '复制微信号', sub: '微信', act: function () { copyText('hs19856872203', function () { showToast('已复制：hs19856872203'); }); } },
-    { icon: ICO.out, label: '打开 GitHub', sub: 'GitHub', act: function () { window.open('https://github.com/hanshuo007', '_blank', 'noopener'); } },
-    { icon: ICO.out, label: '打开 · 打道回阜队官网', sub: '项目', act: function () { window.open('https://dadaohuifu.cn', '_blank', 'noopener'); } },
-    { icon: ICO.up, label: '回到顶部', sub: '顶部', act: function () { go('#top'); } }
-  ];
+  // 命令列表随语言重建
+  var COMMANDS = [];
+  function buildCommands() {
+    COMMANDS = [
+      { icon: '01', label: t('cmd.goAbout'), sub: t('nav.about'), act: function () { go('#about'); } },
+      { icon: '02', label: t('cmd.goWork'), sub: t('nav.work'), act: function () { go('#work'); } },
+      { icon: '03', label: t('cmd.goProjects'), sub: t('nav.projects'), act: function () { go('#projects'); } },
+      { icon: '04', label: t('cmd.goSkills'), sub: t('nav.skills'), act: function () { go('#skills'); } },
+      { icon: '05', label: t('cmd.goContact'), sub: t('nav.contact'), act: function () { go('#contact'); } },
+      { icon: ICO.cmd, label: t('cmd.copyMail'), sub: t('cmd.copyMailSub'), act: function () { if (copyBtn) copyBtn.click(); } },
+      { icon: ICO.cmd, label: t('cmd.copyWechat'), sub: t('cmd.copyWechatSub'), act: function () { copyText('hs19856872203', function () { showToast(t('toast.copied') + 'hs19856872203'); }); } },
+      { icon: ICO.out, label: t('cmd.openGithub'), sub: 'GitHub', act: function () { window.open('https://github.com/hanshuo007', '_blank', 'noopener'); } },
+      { icon: ICO.out, label: t('cmd.openProj'), sub: t('cmd.openProjSub'), act: function () { window.open('https://dadaohuifu.cn', '_blank', 'noopener'); } },
+      { icon: ICO.up, label: t('cmd.top'), sub: t('cmd.topSub'), act: function () { go('#top'); } },
+      { icon: '文', label: t('cmd.lang'), sub: t('cmd.langSub'), act: function () { if (I18N) I18N.toggle(); } }
+    ];
+  }
+  buildCommands();
 
   function go(hash) {
     var el = document.querySelector(hash);
@@ -473,7 +487,7 @@
     if (!list.length) {
       var empty = document.createElement('li');
       empty.className = 'cmd-empty';
-      empty.textContent = '没有匹配的命令';
+      empty.textContent = t('cmd.empty');
       cmdList.appendChild(empty);
       return;
     }
@@ -558,6 +572,33 @@
     else if (e.key === 'ArrowUp') { e.preventDefault(); moveSel(-1); }
     else if (e.key === 'Enter') { e.preventDefault(); runCmd(sel); }
   });
+
+  /* ---------------- 语言切换 ---------------- */
+  if (I18N) {
+    ['#langToggle', '#langToggleMenu'].forEach(function (sel) {
+      var b = $(sel);
+      if (b) b.addEventListener('click', function (e) { e.preventDefault(); I18N.toggle(); });
+    });
+
+    window.addEventListener('hs:langchange', function () {
+      resplit();
+      buildCommands();
+      if (isCmdOpen()) renderCmd(cmdInput ? cmdInput.value.trim() : '');
+      // 打字机按新语言重播
+      var tw = $('#typewriter');
+      if (tw) {
+        if (reduce) tw.textContent = tw.textContent.trim();
+        else startTypewriter();
+      }
+      // 主截图的 alt 跟随语言
+      var on = $('.proj-thumb.is-on');
+      if (projMain && on) {
+        var k = on.getAttribute('data-alt-key');
+        if (k) projMain.alt = t(k);
+      }
+      onScroll();
+    });
+  }
 
   /* ---------------- Hero 视差 ---------------- */
   if (isFine && !reduce) {
