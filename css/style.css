@@ -255,7 +255,6 @@ body.cursor-ready .cursor{opacity:1}
 .nav-links a:hover::after,.nav-links a.is-active::after{transform:scaleX(1);transform-origin:left}
 
 .nav-right{display:flex;align-items:center;gap:14px}
-.nav-clock{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;color:var(--ink-3)}
 .nav-cmd{
   display:inline-flex;align-items:center;gap:4px;
   padding:6px 10px;border-radius:999px;border:1px solid var(--line-2);
@@ -630,24 +629,36 @@ body.is-ready .hero-latin{opacity:1;transform:none}
 /* 项目之间的间距 */
 .proj + .proj{margin-top:clamp(20px,3vh,32px)}
 
-/* PROJECT 02：展示位预留（不放假截图） */
-.proj--todo{border-style:dashed;background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.005))}
-.proj-stage--empty{
-  display:grid;place-items:center;
-  border-style:dashed;background:
-    repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 12px,transparent 12px 24px);
+/* Interactive tracking simulation */
+.tracking-console { overflow:hidden; border:1px solid var(--line-2); border-radius:16px; background:#0a1116; }
+#tracking-pad {
+  display:block; position:relative; width:100%; aspect-ratio:1.95; min-height:185px;
+  border:0; background-color:#0b1419; touch-action:pan-y;
+  background-image:linear-gradient(#97c7c916 1px, transparent 1px),linear-gradient(90deg,#97c7c916 1px,transparent 1px);
+  background-size:24px 24px; background-position:center;
 }
-.proj-empty{
-  display:flex;flex-direction:column;align-items:center;gap:10px;
-  padding:20px;text-align:center;
+#tracking-pad:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
+.tracking-grid { position:absolute; inset:21px; pointer-events:none; }
+.tracking-grid i { position:absolute; display:block; }
+.tracking-guide { background:#d4ff5a55; }
+.tracking-guide.horizontal { left:-21px; right:-21px; top:var(--tracker-y,50%); height:1px; }
+.tracking-guide.vertical { top:-21px; bottom:-21px; left:var(--tracker-x,50%); width:1px; }
+.tracking-target, .tracking-frame { transform:translate(-50%,-50%); }
+.tracking-target {
+  width:9px; height:9px; border-radius:50%; background:#84e6ff;
+  box-shadow:0 0 13px #87edff88; left:var(--target-x,50%); top:var(--target-y,50%);
 }
-.proj-empty-tag{
-  font-family:var(--f-mono);font-size:11px;letter-spacing:.2em;color:var(--accent);
-  padding:5px 12px;border-radius:999px;
-  border:1px solid rgba(212,255,90,.3);background:var(--accent-dim);
+.tracking-frame {
+  left:var(--tracker-x,50%); top:var(--tracker-y,50%); width:36px; height:36px;
+  border:2px solid var(--accent);
+  mask:conic-gradient(at 9px 9px,transparent 25%,black 0) 0 0 / calc(100% - 9px) calc(100% - 9px);
 }
-.proj-empty p{font-size:13.5px;color:var(--ink-3);max-width:22em}
-
+.tracking-readout { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:11px 13px; border-top:1px solid var(--line); color:#c3d2d3; font:11px var(--f-mono); }
+.tracking-key { display:inline-flex; align-items:center; gap:6px; }
+.tracking-key::before { content:""; width:7px; height:7px; border-radius:50%; background:#84e6ff; }
+.tracking-key--frame::before { background:transparent; border:1px solid var(--accent); border-radius:0; }
+#tracking-coordinates { margin-left:auto; color:var(--accent); }
+#tracking-help { font-size:13px; color:var(--ink-2); }
 /* =========================================================
    技能
    ========================================================= */
@@ -962,7 +973,6 @@ body.is-ready .hero-latin{opacity:1;transform:none}
 @media (max-width:1024px){
   .about{grid-template-columns:1fr}
   .skills{grid-template-columns:1fr 1fr}
-  .nav-clock{display:none}
 }
 @media (max-width:760px){
   .nav-links,.nav-cmd{display:none}
@@ -1109,4 +1119,11 @@ html[data-lang="zh"] .footer-name--zh{display:flex}
 @media (max-width:360px){
   .hero-char--latin{font-size:52px}
   .footer-name--en{font-size:52px}
+}
+
+.hero-latin { color:#f0f2e9; -webkit-text-stroke:0; letter-spacing:.12em; }
+.hero-identity { font:500 clamp(14px,1.4vw,20px)/1.45 var(--f-display); color:#d4ff80; letter-spacing:.01em; }
+.hero-meta { color:#b4bfbe; }
+@media(max-width:760px) {
+  html[data-lang="en"] .hero-latin { flex-basis:100%; padding:14px 0 0; }
 }

@@ -74,7 +74,6 @@
     <a href="#contact" data-scramble><i>05</i><span data-i18n="nav.contact">Contact</span></a>
   </nav>
   <div class="nav-right">
-    <span class="nav-clock" id="clock" data-i18n-aria-label="aria.clock">--:--:--</span>
     <button type="button" class="nav-lang" id="langToggle" data-i18n-aria-label="aria.lang" data-i18n-title="nav.lang">
       <span data-lang-opt="en">EN</span><i aria-hidden="true">/</i><span data-lang-opt="zh">中</span>
     </button>
@@ -138,7 +137,7 @@
         <span class="hero-char hero-char--latin">Y</span>
         <span class="hero-latin">
           <span class="hero-latin-line">HAN SHUO</span>
-          <span class="hero-latin-line">AUTOMATION</span>
+          <span class="hero-identity">Automation Engineering Student</span>
         </span>
       </span>
       <span class="hero-name--zh">
@@ -146,17 +145,18 @@
         <span class="hero-char" data-serif>硕</span>
         <span class="hero-latin">
           <span class="hero-latin-line">RILEY</span>
+          <span class="hero-identity">自动化专业本科生</span>
         </span>
       </span>
     </h1>
 
     <div class="hero-bottom">
       <p class="hero-role">
-        <span class="hero-role-text" data-i18n="hero.role">Automation engineering undergrad — preparing an SRTP project and working on dual-axis visual tracking with my advisor.</span>
+        <span class="hero-role-text" data-i18n="hero.role">At USTB, I’m working on dual-axis visual tracking with my advisor and preparing my student research project (SRTP).</span>
       </p>
       <div class="hero-actions">
-        <a href="#work" class="btn btn--primary" data-magnetic data-i18n-cursor="hero.cursorWork">
-          <span data-i18n="hero.btnWork">See Experience</span>
+        <a href="#projects" class="btn btn--primary" data-magnetic data-i18n-cursor="hero.cursorWork">
+          <span data-i18n="hero.btnWork">Explore Projects</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
         <a href="#contact" class="btn btn--ghost" data-magnetic data-i18n-cursor="hero.cursorTalk">
@@ -294,7 +294,7 @@
         <div class="proj-no">PROJECT 01</div>
         <h3 data-i18n="p1.h">Dadao Huifu Team · Official Site</h3>
         <div class="proj-role" data-i18n="p1.role">Site builder / Tech lead</div>
-        <p data-i18n="p1.p">A winter-recruitment site for the Fuyang team of USTB's Anhui branch. Zero-dependency static generation: I wrote the Markdown renderer and the page templates myself, all content is maintained in Markdown, and GitHub Actions builds and publishes to GitHub Pages on every push, with a custom domain attached.</p>
+        <p data-i18n="p1.p">I wrote the Markdown renderer and page templates for our Fuyang winter recruitment site. Each push triggers GitHub Actions to build the pages and publish them to our custom domain via GitHub Pages.</p>
         <p class="proj-sub" data-i18n="p1.sub">The site includes admissions guides, Q&amp;A, downloadable materials and announcements, plus a Netlify mirror as a backup route.</p>
         <div class="tags">
           <span data-i18n="p1.t1">Static site</span><span data-i18n="p1.t2">Node.js</span><span data-i18n="p1.t3">Markdown</span><span data-i18n="p1.t4">GitHub Actions</span><span data-i18n="p1.t5">GitHub Pages</span><span data-i18n="p1.t6">Custom domain</span>
@@ -306,25 +306,33 @@
       </div>
     </article>
 
-    <article class="proj proj--todo" data-spot>
+    <article class="proj" data-spot>
       <div class="proj-media">
         <div class="proj-bar" aria-hidden="true">
           <i></i><i></i><i></i>
-          <span data-i18n="p2.bar">Dual-axis visual tracking · In progress</span>
+          <span data-i18n="p2.bar">Tracking simulation</span>
         </div>
-        <div class="proj-stage proj-stage--empty">
-          <div class="proj-empty">
-            <span class="proj-empty-tag" data-i18n="p2.emptyTag">PROJECT 02 · Slot reserved</span>
-            <p data-i18n="p2.emptyP">The project is still in progress — results, screenshots and a demo link will be added later.</p>
+        <div class="tracking-console">
+          <button type="button" id="tracking-pad" aria-describedby="tracking-help" data-i18n-aria-label="sim.control">
+            <span class="tracking-grid" aria-hidden="true">
+              <i class="tracking-guide horizontal"></i><i class="tracking-guide vertical"></i>
+              <i class="tracking-frame"></i><i class="tracking-target"></i>
+            </span>
+          </button>
+          <div class="tracking-readout">
+            <span class="tracking-key" data-i18n="sim.target">Target</span>
+            <span class="tracking-key tracking-key--frame" data-i18n="sim.frame">Tracker</span>
+            <span id="tracking-coordinates" aria-hidden="true">X 050 · Y 050</span>
           </div>
         </div>
+        <p id="tracking-help" data-i18n="sim.help">Move the pointer, tap, or use the arrow keys to place a target.</p>
       </div>
 
       <div class="proj-info">
         <div class="proj-no">PROJECT 02</div>
         <h3 data-i18n="p2.h">Dual-Axis Visual Tracking Research</h3>
         <div class="proj-role" data-i18n="p2.role">Research member · Advisor-supervised</div>
-        <p data-i18n="p2.p">Working on dual-axis visual tracking research under my advisor's supervision, learning visual tracking and deep learning methods from the ground up. The project is ongoing.</p>
+        <p data-i18n="p2.p">I’m studying visual tracking with my advisor. This browser simulation illustrates one question: how does a tracker catch up when a target changes position on two axes?</p>
         <div class="tags">
           <span data-i18n="p2.t1">Visual tracking</span><span data-i18n="p2.t2">Deep learning</span><span data-i18n="p2.t3">Research training</span><span data-i18n="p2.t4">In progress</span>
         </div>
@@ -450,5 +458,6 @@
 
 <script src="js/i18n.js"></script>
 <script src="js/main.js"></script>
+<script src="js/tracking.js"></script>
 </body>
 </html>

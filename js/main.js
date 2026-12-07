@@ -68,12 +68,11 @@
   }
 
   /* ---------------- 时钟 ---------------- */
-  function pad(n) { return String(n).padStart(2, '0'); }
+  var beijingClock = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  });
   function tickClock() {
-    var d = new Date();
-    var s = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
-    var c = $('#clock'); if (c) c.textContent = s;
-    var h = $('#heroClock'); if (h) h.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    $('#heroClock').textContent = beijingClock.format(new Date());
   }
   tickClock();
   setInterval(tickClock, 1000);
