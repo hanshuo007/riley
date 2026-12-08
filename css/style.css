@@ -1239,3 +1239,309 @@ html[data-lang="zh"] .footer-name--zh{display:flex}
 @media(max-width:760px) {
   html[data-lang="en"] .hero-latin { flex-basis:100%; padding:14px 0 0; }
 }
+
+/* =========================================================
+   手机端（< 768px）原生级触控交互
+   全部规则都包在 max-width:767px 内 —— 桌面端（>= 1024px）零改动
+   ========================================================= */
+
+/* ---------- 桌面端：隐藏手机专属结构 ---------- */
+.dock,
+.sheet,
+.sheet-grab.cmd-grab,
+.tracking-lock,
+.proj-swipe,
+.skills-dots,
+.skills-swipe{display:none}
+
+/* ---------- 触控回弹：按钮与卡片按压反馈 ---------- */
+@media (hover:none),(pointer:coarse){
+  a,button,[role="button"],.skill-card,.proj,.tl-item,.info-card,.now-card{
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  .btn:active,
+  .clink:active,
+  .mail-btn:active,
+  .proj-thumb:active,
+  .tracking-btn:active,
+  .nav-lang:active,
+  .cmd-item:active,
+  .skill-card:active,
+  .info-card:active,
+  .now-card:active,
+  .dock-btn:active,
+  .sheet-list a:active{
+    transform:scale(.95);
+    transition:transform .12s cubic-bezier(.2,.8,.3,1);
+  }
+  /* 磁吸按钮在触屏上会残留位移，直接关闭 */
+  [data-magnetic]{transform:none!important}
+}
+
+/* =========================================================
+   一、底部灵动胶囊导航
+   ========================================================= */
+@media (max-width:767px){
+  /* 顶部导航在手机端只留品牌与语言，菜单交给胶囊 */
+  .nav-links,.nav-cmd,.nav-burger{display:none}
+
+  .dock{
+    position:fixed;
+    left:50%;
+    bottom:calc(14px + env(safe-area-inset-bottom,0px));
+    transform:translate3d(-50%,0,0);
+    z-index:120;
+    display:flex;align-items:center;gap:4px;
+    padding:6px;
+    border-radius:999px;
+    /* 半透明毛玻璃 */
+    background:rgba(10,14,20,.62);
+    -webkit-backdrop-filter:blur(22px) saturate(160%);
+    backdrop-filter:blur(22px) saturate(160%);
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 10px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);
+    max-width:calc(100vw - 20px);
+    transition:transform .38s var(--ease),padding .38s var(--ease),background .3s;
+    will-change:transform;
+  }
+  /* 向下滚动时收窄：隐藏文字标签，只留图标 */
+  .dock.is-compact .dock-label,
+  .dock.is-compact .dock-btn--search span{display:none}
+  .dock.is-compact{padding:5px;background:rgba(10,14,20,.5)}
+  .dock.is-compact .dock-btn{padding:9px 10px}
+  /* 回到顶部时完整显示 */
+  .dock:not(.is-compact) .dock-btn{padding:10px 13px}
+  /* 滚到页脚时胶囊滑出屏幕，绝不遮挡页脚文字 */
+  .dock.is-hidden{transform:translate3d(-50%,calc(100% + 40px),0)}
+
+  .dock-btn{
+    display:inline-flex;align-items:center;gap:6px;
+    border-radius:999px;border:0;background:transparent;
+    color:var(--ink-2);
+    font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;
+    line-height:1;white-space:nowrap;
+    transition:transform .12s cubic-bezier(.2,.8,.3,1),background .25s,color .25s,padding .38s var(--ease);
+    cursor:pointer;
+  }
+  .dock-btn .ico{width:17px;height:17px;stroke-width:1.9}
+  .dock-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .dock-btn--index{
+    background:rgba(212,255,90,.12);
+    color:var(--accent);
+    font-weight:500;
+  }
+  .dock-no{font-weight:600;font-variant-numeric:tabular-nums}
+  .dock-caret{width:13px;height:13px;opacity:.7;transition:transform .3s var(--ease)}
+  .dock-btn--index[aria-expanded="true"] .dock-caret{transform:rotate(180deg)}
+
+  .dock-btn--search{color:var(--ink)}
+  .dock-btn--lang span{transition:color .3s}
+  .dock-btn--lang span.is-on{color:var(--accent);font-weight:600}
+  .dock-btn--lang i{opacity:.35;font-style:normal}
+  .dock-btn--top{
+    background:rgba(255,255,255,.07);
+    color:var(--ink);
+  }
+
+  /* 胶囊占位：避免遮挡页脚与内容 */
+  body{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+  /* 内容区尾部留白：保证最后一段文字能滚到胶囊上方，不被压住 */
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .footer{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+  /* 彩蛋终端与准星角标让出胶囊位置 */
+  .egg{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  .xhair-badge{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
+
+/* =========================================================
+   二、Bottom Sheet 底部抽屉
+   ========================================================= */
+@media (max-width:767px){
+  .sheet{
+    display:block;
+    position:fixed;inset:0;z-index:9998;
+    visibility:hidden;pointer-events:none;
+  }
+  .sheet.is-open{visibility:visible;pointer-events:auto}
+  .sheet-backdrop{
+    position:absolute;inset:0;
+    background:rgba(3,5,9,.6);
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+    opacity:0;transition:opacity .32s var(--ease);
+  }
+  .sheet.is-open .sheet-backdrop{opacity:1}
+  .sheet-panel{
+    position:absolute;left:0;right:0;bottom:0;
+    max-height:72vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:0 var(--pad) calc(22px + env(safe-area-inset-bottom,0px));
+    border-radius:26px 26px 0 0;
+    background:rgba(12,16,23,.96);
+    -webkit-backdrop-filter:blur(26px) saturate(160%);
+    backdrop-filter:blur(26px) saturate(160%);
+    border-top:1px solid rgba(255,255,255,.14);
+    box-shadow:0 -18px 60px rgba(0,0,0,.6);
+    transform:translate3d(0,104%,0);
+    transition:transform .42s var(--ease);
+    overscroll-behavior:contain;
+  }
+  .sheet.is-open .sheet-panel{transform:translate3d(0,0,0)}
+
+  /* 拖拽提示横条 */
+  .sheet-grab{
+    display:flex;align-items:center;justify-content:center;
+    width:100%;padding:11px 0 7px;margin:0;
+    border:0;background:transparent;cursor:grab;
+    touch-action:none;
+  }
+  .sheet-grab i{
+    display:block;width:40px;height:4px;border-radius:999px;
+    background:rgba(255,255,255,.28);
+  }
+  .sheet-hint{
+    margin:0 0 12px;text-align:center;
+    font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;
+    color:var(--ink-3);text-transform:uppercase;
+  }
+
+  .sheet-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+  .sheet-list a{
+    display:flex;align-items:center;gap:14px;
+    padding:14px 12px;border-radius:14px;
+    color:var(--ink);text-decoration:none;
+    font-family:var(--f-display);font-weight:800;
+    font-size:19px;letter-spacing:-.01em;
+    transition:transform .12s cubic-bezier(.2,.8,.3,1),background .25s,color .25s;
+  }
+  .sheet-list a i{
+    font-family:var(--f-mono);font-style:normal;font-weight:500;
+    font-size:11px;letter-spacing:.1em;color:var(--ink-3);
+    min-width:22px;
+  }
+  .sheet-list a.is-active{background:rgba(212,255,90,.1);color:var(--accent)}
+  .sheet-list a.is-active i{color:var(--accent)}
+  html[data-lang="zh"] .sheet-list a{font-family:var(--f-serif-cn);font-weight:900;letter-spacing:.06em}
+
+  /* —— 命令面板改为 Bottom Sheet —— */
+  .cmd-panel{
+    position:absolute;left:0;right:0;bottom:0;top:auto;
+    width:auto;max-width:none;
+    max-height:min(72vh,calc(100dvh - 64px));
+    margin:0;padding:0 var(--pad) calc(18px + env(safe-area-inset-bottom,0px));
+    border-radius:26px 26px 0 0;
+    /* 重置桌面端的居中定位与缩放淡入，改用抽屉滑入 */
+    transform:translate3d(0,104%,0);
+    opacity:1;
+    transition:transform .42s var(--ease);
+    display:flex;flex-direction:column;
+    overflow:hidden;
+  }
+  .cmd.is-open .cmd-panel{transform:translate3d(0,0,0);opacity:1}
+  /* 拖拽横条在手机端显示（提高选择器权重，覆盖桌面端隐藏规则） */
+  .cmd .cmd-panel .sheet-grab.cmd-grab{display:flex}
+  .cmd-grab{display:flex}
+  .cmd-input{flex:none}
+  .cmd-list{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .cmd-foot{flex:none}
+  /* 输入框聚焦时不被虚拟键盘顶出屏幕：面板限高并内部滚动 */
+  .cmd.is-open .cmd-panel{max-height:min(72vh,calc(100dvh - 64px))}
+  .cmd-item{padding:13px 12px;font-size:15px}
+  .cmd-backdrop{background:rgba(3,5,9,.6)}
+}
+
+/* =========================================================
+   三、横向丝滑划卡
+   ========================================================= */
+@media (max-width:767px){
+  /* —— 04 Skills：横向滚动 + 居中吸附 —— */
+  .skills{
+    display:flex;
+    grid-template-columns:none;
+    gap:14px;
+    overflow-x:auto;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    /* 让卡片能居中吸附：左右留出 (100vw - 82vw)/2 的余量 */
+    padding:4px calc((100vw - 82vw) / 2) 4px;
+    margin-inline:calc(var(--pad) * -1);
+    scroll-padding-inline:calc((100vw - 82vw) / 2);
+  }
+  .skills::-webkit-scrollbar{display:none}
+  .skill-card{
+    flex:0 0 82vw;
+    width:82vw;
+    scroll-snap-align:center;
+    scroll-snap-stop:always;
+  }
+  /* 卡片内的按压回弹不要破坏吸附 */
+  .skill-card:active{transform:scale(.97)}
+
+  /* 圆点进度指示器 */
+  .skills-dots{
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    margin-top:18px;
+    position:relative;z-index:2;
+  }
+  .skills-dots i{
+    display:block;width:6px;height:6px;border-radius:999px;
+    background:rgba(255,255,255,.22);
+    transition:width .3s var(--ease),background .3s;
+  }
+  .skills-dots i.is-on{width:20px;background:var(--accent)}
+
+  .skills-swipe,
+  .proj-swipe{
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    margin:10px 0 0;
+    font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;
+    color:var(--ink-3);text-transform:uppercase;
+  }
+  .skills-swipe .ico,
+  .proj-swipe .ico{width:14px;height:14px;opacity:.7}
+
+  /* —— PROJECT 01：主预览图左右滑动切换 —— */
+  .proj-stage{
+    touch-action:pan-y;
+    cursor:grab;
+  }
+  .proj-thumbs{gap:8px}
+}
+
+/* =========================================================
+   四、PROJECT 02 画布防冲突锁
+   ========================================================= */
+@media (max-width:767px){
+  .tracking-console{position:relative}
+  .tracking-lock{
+    display:inline-flex;align-items:center;gap:6px;
+    position:absolute;right:10px;top:52px;z-index:3;
+    padding:7px 11px;border-radius:999px;
+    border:1px solid var(--line-2);
+    background:rgba(7,9,14,.82);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    color:var(--ink-2);
+    font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;
+    line-height:1;white-space:nowrap;
+    transition:transform .12s cubic-bezier(.2,.8,.3,1),background .25s,color .25s,border-color .25s;
+  }
+  .tracking-lock .ico{width:13px;height:13px;stroke-width:1.9}
+  .tracking-lock[aria-pressed="true"]{
+    background:var(--accent);color:#0a0d12;border-color:var(--accent);
+    font-weight:600;
+  }
+  /* 未锁定：手指划过画布时页面正常滚动 */
+  #tracking-pad{touch-action:pan-y}
+  /* 锁定后：画布接管手势，可手指拖动 Target */
+  .tracking-console.is-locked #tracking-pad{touch-action:none}
+  .tracking-console.is-locked{border-color:rgba(212,255,90,.4)}
+}
+
+/* ---------- 减少动效：关闭抽屉滑入与回弹 ---------- */
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  .sheet-panel,.cmd-panel{transition:none}
+  .sheet.is-open .sheet-panel,.cmd.is-open .cmd-panel{transform:none}
+  .dock{transition:none}
+}

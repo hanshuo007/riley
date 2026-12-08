@@ -224,7 +224,30 @@
       'cmd.langSub': 'Language',
 
       'toast.copied': 'Copied: ',
-      'toast.copyFail': 'Copy failed — please copy manually'
+      'toast.copyFail': 'Copy failed — please copy manually',
+
+      /* —— 手机端：底部胶囊导航 / 抽屉 / 划卡 —— */
+      'aria.dock': 'Quick navigation',
+      'aria.dockIndex': 'Open section index',
+      'aria.dockSearch': 'Search and commands',
+      'aria.dockTop': 'Back to top',
+      'aria.dockClose': 'Close',
+      'dock.index': 'Contents',
+      'dock.search': 'Search',
+      'dock.top': 'Top',
+      'dock.sec.top': 'Home',
+      'dock.sec.about': 'About',
+      'dock.sec.work': 'Experience',
+      'dock.sec.projects': 'Projects',
+      'dock.sec.skills': 'Skills',
+      'dock.sec.contact': 'Contact',
+      'sheet.hint': 'Swipe down to close',
+      'sim.lock': 'Lock canvas',
+      'sim.unlock': 'Unlock',
+      'sim.lockOn': 'Canvas locked — drag the blue target',
+      'sim.lockOff': 'Canvas unlocked — swipe to scroll',
+      'skills.swipe': 'Swipe to browse',
+      'p1.swipe': 'Swipe to switch screenshots'
     },
 
     zh: {
@@ -445,7 +468,30 @@
       'cmd.langSub': '语言',
 
       'toast.copied': '已复制：',
-      'toast.copyFail': '复制失败，请手动复制'
+      'toast.copyFail': '复制失败，请手动复制',
+
+      /* —— 手机端：底部胶囊导航 / 抽屉 / 划卡 —— */
+      'aria.dock': '快捷导航',
+      'aria.dockIndex': '展开章节目录',
+      'aria.dockSearch': '搜索与命令',
+      'aria.dockTop': '回到顶部',
+      'aria.dockClose': '关闭',
+      'dock.index': '目录',
+      'dock.search': '搜索',
+      'dock.top': '顶部',
+      'dock.sec.top': '首页',
+      'dock.sec.about': '关于',
+      'dock.sec.work': '经历',
+      'dock.sec.projects': '项目',
+      'dock.sec.skills': '技能',
+      'dock.sec.contact': '联系',
+      'sheet.hint': '下滑关闭',
+      'sim.lock': '锁定画布',
+      'sim.unlock': '解锁',
+      'sim.lockOn': '画布已锁定 —— 拖动蓝色目标',
+      'sim.lockOff': '画布已解锁 —— 滑动可滚动页面',
+      'skills.swipe': '左右滑动浏览',
+      'p1.swipe': '左右滑动切换截图'
     }
   };
 

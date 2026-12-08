@@ -233,6 +233,7 @@
   window.HS_TRACK = {
     setMode: setMode,
     setAlgo: setAlgo,
+    setTarget: setTarget,
     get mode() { return mode; },
     get algo() { return algo; }
   };
