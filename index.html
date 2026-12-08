@@ -30,7 +30,7 @@
 <meta name="twitter:image" content="https://riley.dadaohuifu.cn/img/og-cover-en.png">
 
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
-<link rel="stylesheet" href="css/style.css?v=20261208c">
+<link rel="stylesheet" href="css/style.css?v=20261208d">
 </head>
 <body class="is-loading">
 
@@ -65,6 +65,7 @@
   <i class="xhair-h"></i><i class="xhair-v"></i>
   <i class="xhair-frame"></i>
   <span class="xhair-read" id="xhairRead">ERR 0.0 px</span>
+  <span class="xhair-coord" id="xhairCoord">X 000 · Y 000</span>
   <span class="xhair-badge" id="xhairBadge"></span>
 </div>
 
@@ -133,6 +134,7 @@
       </div>
       <div class="hero-meta">
         <span>BEIJING · <b id="heroClock">--:--</b></span>
+        <span class="hero-phase" id="heroPhase" aria-live="off"></span>
       </div>
     </div>
 
@@ -210,6 +212,20 @@
           <div class="info-row"><span data-i18n="info.years">Years</span><b data-i18n="info.yearsV">2026 — 2030</b></div>
           <div class="info-row"><span data-i18n="info.focus">Focus</span><b data-i18n="info.focusV">Visual tracking · Deep learning · AI applications</b></div>
           <div class="info-row"><span data-i18n="info.status">Status</span><b><i class="status-dot"></i><span data-i18n="info.statusV">Open to collaboration</span></b></div>
+
+          <!-- 大学四年进度刻度条：结构化配置，每年只需把 is-on 往后挪一格 -->
+          <div class="years" id="yearsBar" data-i18n-aria-label="years.title">
+            <div class="years-head">
+              <span data-i18n="years.title">Degree progress</span>
+              <span class="years-now"><i class="status-dot"></i><span data-i18n="years.now">Now</span></span>
+            </div>
+            <ol class="years-track">
+              <li class="years-seg is-on" data-year="1"><i></i><span data-i18n="years.y1">Year 1 · Foundations</span></li>
+              <li class="years-seg" data-year="2"><i></i><span data-i18n="years.y2">Year 2 · Core</span></li>
+              <li class="years-seg" data-year="3"><i></i><span data-i18n="years.y3">Year 3 · Projects</span></li>
+              <li class="years-seg" data-year="4"><i></i><span data-i18n="years.y4">Year 4 · Thesis</span></li>
+            </ol>
+          </div>
         </div>
 
         <div class="now-card" data-spot>
@@ -219,6 +235,7 @@
             <li><span data-i18n="now.2t">Prep</span><b data-i18n="now.2v">SRTP project</b></li>
             <li><span data-i18n="now.3t">Learn</span><b data-i18n="now.3v">C · Python · Deep learning</b></li>
             <li><span data-i18n="now.4t">Lead</span><b data-i18n="now.4v">Winter innovation camp team (AI + software track)</b></li>
+            <li><span data-i18n="now.5t">Focus</span><b data-i18n="now.5v">Tracking algorithms · Control theory</b></li>
           </ul>
         </div>
       </div>
@@ -236,7 +253,7 @@
     <div class="timeline" id="timeline">
       <div class="timeline-line"><i id="timelineFill"></i></div>
 
-      <article class="tl-item" data-spot>
+      <article class="tl-item" id="work1" data-spot>
         <div class="tl-year" data-i18n="work.1year">2026 — Present</div>
         <div class="tl-body">
           <h3 data-i18n="work.1h">Dual-Axis Visual Tracking Research</h3>
@@ -246,7 +263,7 @@
         </div>
       </article>
 
-      <article class="tl-item" data-spot>
+      <article class="tl-item" id="work2" data-spot>
         <div class="tl-year" data-i18n="work.2year">Winter</div>
         <div class="tl-body">
           <h3 data-i18n="work.2h">Innovation Camp · AI + Software Track</h3>
@@ -276,7 +293,7 @@
       <span class="section-en" data-i18n="projects.en">项目</span>
     </div>
 
-    <article class="proj" data-spot>
+    <article class="proj" id="proj1" data-spot>
       <div class="proj-media">
         <div class="proj-bar" aria-hidden="true">
           <i></i><i></i><i></i>
@@ -315,11 +332,21 @@
         <div class="proj-links">
           <a href="https://dadaohuifu.cn" target="_blank" rel="noopener noreferrer" class="clink" data-magnetic data-i18n-cursor="p1.cursorOpen"><span data-i18n="p1.link1">Visit site</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
           <a href="https://github.com/hanshuo007/hanshuo007.github.io" target="_blank" rel="noopener noreferrer" class="clink" data-magnetic data-i18n-cursor="p1.cursorSrc"><span data-i18n="p1.link2">Source</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+          <button type="button" class="clink clink--notes" data-notes="p1"><span data-i18n="p1.notes">Notes</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
+        </div>
+        <!-- 容灾双路线：主线路 + 备用镜像 -->
+        <div class="routes" aria-label="Deployment routes">
+          <a href="https://dadaohuifu.cn" target="_blank" rel="noopener noreferrer" class="route route--primary" data-i18n-title="p1.routePrimary">
+            <i class="route-dot"></i><span data-i18n="p1.routePrimary">Primary · GitHub Pages</span>
+          </a>
+          <a href="https://dadaohuifu.netlify.app" target="_blank" rel="noopener noreferrer" class="route" data-i18n-title="p1.routeMirror">
+            <i class="route-dot"></i><span data-i18n="p1.routeMirror">Mirror · Netlify</span>
+          </a>
         </div>
       </div>
     </article>
 
-    <article class="proj" data-spot>
+    <article class="proj" id="proj2" data-spot>
       <div class="proj-media">
         <div class="proj-bar" aria-hidden="true">
           <i></i><i></i><i></i>
@@ -330,10 +357,15 @@
             <div class="tracking-seg" role="group" data-i18n-aria-label="sim.modeGroup">
               <button type="button" class="tracking-btn is-on" data-track-mode="manual" aria-pressed="true" data-i18n="sim.modeManual">Manual</button>
               <button type="button" class="tracking-btn" data-track-mode="fig8" aria-pressed="false" data-i18n="sim.modeFig8">Figure-8</button>
+              <button type="button" class="tracking-btn" data-track-mode="step" aria-pressed="false" data-i18n="sim.modeStep">Step</button>
             </div>
             <div class="tracking-seg" role="group" data-i18n-aria-label="sim.algoGroup">
               <button type="button" class="tracking-btn is-on" data-track-algo="direct" aria-pressed="true" data-i18n="sim.algoDirect">Direct</button>
               <button type="button" class="tracking-btn" data-track-algo="pid" aria-pressed="false" data-i18n="sim.algoPid">PID Damped</button>
+            </div>
+            <div class="tracking-seg" role="group" data-i18n-aria-label="sim.dampGroup">
+              <button type="button" class="tracking-btn is-on" data-track-damp="under" aria-pressed="true" data-i18n="sim.dampUnder">Underdamped</button>
+              <button type="button" class="tracking-btn" data-track-damp="critical" aria-pressed="false" data-i18n="sim.dampCritical">Critical</button>
             </div>
           </div>
           <button type="button" id="tracking-pad" aria-describedby="tracking-help" data-i18n-aria-label="sim.control">
@@ -342,6 +374,7 @@
               <i class="tracking-guide horizontal"></i><i class="tracking-guide vertical"></i>
               <i class="tracking-frame"></i><i class="tracking-target"></i>
             </span>
+            <span class="tracking-ripple" id="trackingRipple" aria-hidden="true"></span>
           </button>
           <!-- 手机端防冲突锁：未锁定时手指划过画布可正常滚动页面 -->
           <button type="button" class="tracking-lock" id="trackingLock" aria-pressed="false" data-i18n-aria-label="sim.lock">
@@ -354,6 +387,13 @@
             <span class="tracking-err"><span data-i18n="sim.error">Error</span> <b id="tracking-error">0.0</b> px</span>
             <span id="tracking-coordinates" aria-hidden="true">X 050 · Y 050</span>
           </div>
+          <!-- 实时误差迷你示波器：滚动绘制最近几秒的 Error(t) -->
+          <div class="tracking-scope" aria-hidden="true">
+            <span class="tracking-scope-label" data-i18n="sim.scope">Error over time</span>
+            <svg class="tracking-scope-svg" viewBox="0 0 100 36" preserveAspectRatio="none">
+              <polyline id="trackingScope" points=""></polyline>
+            </svg>
+          </div>
         </div>
         <p id="tracking-help" data-i18n="sim.help">Move the pointer, tap, or use the arrow keys to place a target.</p>
       </div>
@@ -365,6 +405,9 @@
         <p data-i18n="p2.p">I’m studying visual tracking with my advisor. This browser simulation illustrates one question: how does a tracker catch up when a target changes position on two axes?</p>
         <div class="tags">
           <span data-i18n="p2.t1">Visual tracking</span><span data-i18n="p2.t2">Deep learning</span><span data-i18n="p2.t3">Research training</span><span data-i18n="p2.t4">In progress</span>
+        </div>
+        <div class="proj-links">
+          <button type="button" class="clink clink--notes" data-notes="p2"><span data-i18n="p2.notes">Notes</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
         </div>
       </div>
     </article>
@@ -384,7 +427,7 @@
         <h3 data-i18n="sA.h">Programming Languages</h3>
         <p class="skill-desc" data-i18n="sA.desc">From syntax to being able to write complete small programs on my own — still focused on building a solid foundation.</p>
         <div class="chips">
-          <span data-i18n="sA.c1">C</span><span data-i18n="sA.c2">Python</span>
+          <button type="button" class="chip" data-link="proj2" data-i18n="sA.c1">C</button><button type="button" class="chip" data-link="proj2" data-i18n="sA.c2">Python</button>
         </div>
       </div>
       <div class="skill-card" data-spot>
@@ -392,7 +435,7 @@
         <h3 data-i18n="sB.h">Machine Learning</h3>
         <p class="skill-desc" data-i18n="sB.desc">Just getting started with deep learning, learning as I go through the project, with a focus on vision.</p>
         <div class="chips">
-          <span data-i18n="sB.c1">Deep learning</span><span data-i18n="sB.c2">Visual tracking</span><span data-i18n="sB.c3">AI applications</span>
+          <button type="button" class="chip" data-link="proj2" data-i18n="sB.c1">Deep learning</button><button type="button" class="chip" data-link="proj2" data-i18n="sB.c2">Visual tracking</button><button type="button" class="chip" data-link="proj2" data-i18n="sB.c3">AI applications</button>
         </div>
       </div>
       <div class="skill-card" data-spot>
@@ -400,7 +443,7 @@
         <h3 data-i18n="sC.h">Research &amp; Collaboration</h3>
         <p class="skill-desc" data-i18n="sC.desc">Doing research under my advisor's supervision, and learning how to see one thing through properly.</p>
         <div class="chips">
-          <span data-i18n="sC.c1">SRTP project</span><span data-i18n="sC.c2">Dual-axis visual tracking</span><span data-i18n="sC.c3">Leading a camp team</span>
+          <button type="button" class="chip" data-link="work1" data-i18n="sC.c1">SRTP project</button><button type="button" class="chip" data-link="proj2" data-i18n="sC.c2">Dual-axis visual tracking</button><button type="button" class="chip" data-link="work2" data-i18n="sC.c3">Leading a camp team</button>
         </div>
       </div>
       <div class="skill-card" data-spot>
@@ -408,7 +451,7 @@
         <h3 data-i18n="sD.h">Frontend &amp; Tooling</h3>
         <p class="skill-desc" data-i18n="sD.desc">The stack I use to build sites: writing the pages and the build scripts myself, then building and publishing automatically on push.</p>
         <div class="chips">
-          <span data-i18n="sD.c1">HTML / CSS / JS</span><span data-i18n="sD.c2">Node.js</span><span data-i18n="sD.c3">GitHub Actions</span><span data-i18n="sD.c4">GitHub Pages</span>
+          <button type="button" class="chip" data-link="proj1" data-i18n="sD.c1">HTML / CSS / JS</button><button type="button" class="chip" data-link="proj1" data-i18n="sD.c2">Node.js</button><button type="button" class="chip" data-link="proj1" data-i18n="sD.c3">GitHub Actions</button><button type="button" class="chip" data-link="proj1" data-i18n="sD.c4">GitHub Pages</button>
         </div>
       </div>
     </div>
@@ -512,6 +555,61 @@
   </div>
 </div>
 
+<!-- ===== 技术笔记浮层（复用 ⌘K 同款毛玻璃弹窗） ===== -->
+<div class="modal" id="notesModal" aria-hidden="true" role="dialog" aria-modal="true" data-i18n-aria-label="notes.title">
+  <div class="modal-backdrop" id="notesBackdrop"></div>
+  <div class="modal-panel">
+    <div class="modal-head">
+      <span class="modal-kicker" data-i18n="notes.title">Technical notes</span>
+      <button type="button" class="modal-x" id="notesClose" data-i18n-aria-label="notes.close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <h3 class="modal-title" id="notesTitle"></h3>
+    <ol class="notes-steps" id="notesSteps"></ol>
+  </div>
+</div>
+
+<!-- ===== 微信二维码名片弹窗 ===== -->
+<div class="modal" id="wechatModal" aria-hidden="true" role="dialog" aria-modal="true" data-i18n-aria-label="wechat.title">
+  <div class="modal-backdrop" id="wechatBackdrop"></div>
+  <div class="modal-panel modal-panel--card">
+    <div class="modal-head">
+      <span class="modal-kicker" data-i18n="wechat.title">WeChat</span>
+      <button type="button" class="modal-x" id="wechatClose" data-i18n-aria-label="notes.close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="qr">
+      <!-- 放入 img/wechat-qr.png 即可自动启用；缺失时显示兜底占位 -->
+      <img class="qr-img" id="qrImg" src="img/wechat-qr.png" alt="WeChat QR code" width="220" height="220" loading="lazy" decoding="async">
+      <div class="qr-fallback" id="qrFallback" hidden>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg>
+        <span data-i18n="wechat.noqr">QR code slot — add img/wechat-qr.png to enable</span>
+      </div>
+    </div>
+    <p class="qr-hint" data-i18n="wechat.hint">Scan to add me, or copy the ID below</p>
+    <div class="qr-id">
+      <span data-i18n="wechat.id">WeChat ID</span>
+      <b id="wechatId">hs19856872203</b>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Promo reel 媒体弹窗（未配置视频时显示敬请期待） ===== -->
+<div class="modal" id="reelModal" aria-hidden="true" role="dialog" aria-modal="true" data-i18n-aria-label="reel.title">
+  <div class="modal-backdrop" id="reelBackdrop"></div>
+  <div class="modal-panel modal-panel--wide">
+    <div class="modal-head">
+      <span class="modal-kicker" data-i18n="reel.title">Promo reel</span>
+      <button type="button" class="modal-x" id="reelClose" data-i18n-aria-label="reel.close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="reel">
+      <video class="reel-video" id="reelVideo" controls playsinline preload="none" hidden></video>
+      <div class="reel-empty" id="reelEmpty">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
+        <span data-i18n="reel.coming">Coming soon — the reel has not been published yet.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ===== 彩蛋终端 ===== -->
 <div class="egg" id="egg" aria-hidden="true" role="status">
   <div class="egg-bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh</span></div>
@@ -540,10 +638,11 @@
   </div>
 </div>
 
-<script src="js/i18n.js?v=20261208c"></script>
-<script src="js/main.js?v=20261208c"></script>
-<script src="js/tracking.js?v=20261208c"></script>
-<script src="js/fx.js?v=20261208c"></script>
-<script src="js/mobile.js?v=20261208c"></script>
+<script src="js/i18n.js?v=20261208d"></script>
+<script src="js/main.js?v=20261208d"></script>
+<script src="js/tracking.js?v=20261208d"></script>
+<script src="js/fx.js?v=20261208d"></script>
+<script src="js/mobile.js?v=20261208d"></script>
+<script src="js/lab.js?v=20261208d"></script>
 </body>
 </html>

@@ -247,7 +247,94 @@
       'sim.lockOn': 'Canvas locked — drag the blue target',
       'sim.lockOff': 'Canvas unlocked — swipe to scroll',
       'skills.swipe': 'Swipe to browse',
-      'p1.swipe': 'Swipe to switch screenshots'
+      'p1.swipe': 'Swipe to switch screenshots',
+
+      /* —— 时段状态（BEIJING 时钟旁） —— */
+      'clock.lab': 'Lab / Coursework',
+      'clock.morning': 'Morning session',
+      'clock.noon': 'Lunch break',
+      'clock.afternoon': 'Lab / Coursework',
+      'clock.evening': 'Evening study',
+      'clock.night': 'Winding down',
+      'clock.late': 'Late-night coding',
+
+      /* —— 大学四年进度刻度条 —— */
+      'years.title': 'Degree progress',
+      'years.y1': 'Year 1 · Foundations',
+      'years.y2': 'Year 2 · Core',
+      'years.y3': 'Year 3 · Projects',
+      'years.y4': 'Year 4 · Thesis',
+      'years.now': 'Now',
+
+      /* —— Now 卡片新增行 —— */
+      'now.5t': 'Focus',
+      'now.5v': 'Tracking algorithms · Control theory',
+
+      /* —— Skills ↔ Projects 联动 —— */
+      'skill.linkHint': 'Linked project',
+      'skill.linked': 'Linked to',
+
+      /* —— Project 02 新增模式 / 预设 / 示波器 —— */
+      'sim.modeStep': 'Step',
+      'sim.dampUnder': 'Underdamped',
+      'sim.dampCritical': 'Critical',
+      'sim.dampGroup': 'Damping preset',
+      'sim.scope': 'Error over time',
+      'sim.stepHint': 'Target jumps to a new position every ~2s',
+
+      /* —— Project 01 双路线 + Notes 浮层 —— */
+      'p1.routePrimary': 'Primary · GitHub Pages',
+      'p1.routeMirror': 'Mirror · Netlify',
+      'p1.notes': 'Notes',
+      'p2.notes': 'Notes',
+      'notes.title': 'Technical notes',
+      'notes.close': 'Close',
+      'notes.p1h': 'Dadao Huifu Team · Build pipeline',
+      'notes.p1s1': 'Markdown sources',
+      'notes.p1s1d': 'Guides, Q&A and announcements written as Markdown files.',
+      'notes.p1s2': 'Node.js renderer',
+      'notes.p1s2d': 'Custom renderer and page templates turn Markdown into static HTML.',
+      'notes.p1s3': 'GitHub Actions → Pages / Netlify',
+      'notes.p1s3d': 'Every push builds the site and publishes to the custom domain, with a Netlify mirror as backup.',
+      'notes.p2h': 'Dual-axis visual tracking · Research notes',
+      'notes.p2s1': 'Problem',
+      'notes.p2s1d': 'How does a tracker catch up when the target moves on two axes at once?',
+      'notes.p2s2': 'Model',
+      'notes.p2s2d': 'Compare a first-order follower against a PID-damped controller — overshoot versus smooth convergence.',
+      'notes.p2s3': 'Status',
+      'notes.p2s3d': 'Research in progress with my advisor. Notes will be expanded as the work continues.',
+
+      /* —— ⌘K 新增命令 —— */
+      'cmd.bio': 'Copy short bio',
+      'cmd.bioSub': '2 sentences + link',
+      'cmd.sound': 'Toggle UI sound',
+      'cmd.soundSub': 'Web Audio',
+      'cmd.soundOn': 'UI sound: ON',
+      'cmd.soundOff': 'UI sound: OFF',
+      'cmd.replay': 'Replay intro',
+      'cmd.replaySub': 'Preloader',
+      'cmd.print': 'Print / Save as Resume PDF',
+      'cmd.printSub': 'A4',
+      'cmd.reel': 'Watch promo reel',
+      'cmd.reelSub': 'Video',
+      'reel.title': 'Promo reel',
+      'reel.coming': 'Coming soon — the reel has not been published yet.',
+      'reel.close': 'Close',
+
+      'toast.soundOn': 'UI sound: ON',
+      'toast.soundOff': 'UI sound: OFF',
+      'toast.bioCopied': 'Short bio copied',
+      'toast.replay': 'Replaying intro…',
+      'toast.reelSoon': 'Promo reel — coming soon',
+
+      /* —— 微信二维码名片 —— */
+      'wechat.title': 'WeChat',
+      'wechat.hint': 'Scan to add me, or copy the ID below',
+      'wechat.id': 'WeChat ID',
+      'wechat.noqr': 'QR code slot — add img/wechat-qr.png to enable',
+
+      /* —— 打印简历 —— */
+      'print.resume': 'Resume'
     },
 
     zh: {
@@ -491,7 +578,94 @@
       'sim.lockOn': '画布已锁定 —— 拖动蓝色目标',
       'sim.lockOff': '画布已解锁 —— 滑动可滚动页面',
       'skills.swipe': '左右滑动浏览',
-      'p1.swipe': '左右滑动切换截图'
+      'p1.swipe': '左右滑动切换截图',
+
+      /* —— 时段状态（BEIJING 时钟旁） —— */
+      'clock.lab': '实验室 / 上课',
+      'clock.morning': '上午时段',
+      'clock.noon': '午间休息',
+      'clock.afternoon': '实验室 / 上课',
+      'clock.evening': '晚间自习',
+      'clock.night': '收工休息',
+      'clock.late': '深夜写代码',
+
+      /* —— 大学四年进度刻度条 —— */
+      'years.title': '本科学业进度',
+      'years.y1': '大一 · 基础',
+      'years.y2': '大二 · 核心',
+      'years.y3': '大三 · 项目',
+      'years.y4': '大四 · 毕设',
+      'years.now': '当前',
+
+      /* —— Now 卡片新增行 —— */
+      'now.5t': '聚焦',
+      'now.5v': '追踪算法 · 控制理论',
+
+      /* —— Skills ↔ Projects 联动 —— */
+      'skill.linkHint': '关联项目',
+      'skill.linked': '关联到',
+
+      /* —— Project 02 新增模式 / 预设 / 示波器 —— */
+      'sim.modeStep': '阶跃',
+      'sim.dampUnder': '欠阻尼',
+      'sim.dampCritical': '临界阻尼',
+      'sim.dampGroup': '阻尼预设',
+      'sim.scope': '误差随时间变化',
+      'sim.stepHint': '目标每隔约 2 秒随机跳变到新位置',
+
+      /* —— Project 01 双路线 + Notes 浮层 —— */
+      'p1.routePrimary': '主线路 · GitHub Pages',
+      'p1.routeMirror': '备用镜像 · Netlify',
+      'p1.notes': '技术笔记',
+      'p2.notes': '技术笔记',
+      'notes.title': '技术笔记',
+      'notes.close': '关闭',
+      'notes.p1h': '打道回阜队 · 构建流程',
+      'notes.p1s1': 'Markdown 源文件',
+      'notes.p1s1d': '招生指南、问答与公告都以 Markdown 文件编写。',
+      'notes.p1s2': 'Node.js 渲染器',
+      'notes.p1s2d': '自写的渲染器与页面模板把 Markdown 转成静态 HTML。',
+      'notes.p1s3': 'GitHub Actions → Pages / Netlify',
+      'notes.p1s3d': '每次推送自动构建并发布到自定义域名，Netlify 镜像作为备用线路。',
+      'notes.p2h': '双轴视觉追踪 · 研究笔记',
+      'notes.p2s1': '问题',
+      'notes.p2s1d': '当目标同时在两个轴上移动时，追踪器如何追上？',
+      'notes.p2s2': '模型',
+      'notes.p2s2d': '对比一阶跟随与 PID 阻尼控制器 —— 超调震荡与平稳收敛的差别。',
+      'notes.p2s3': '状态',
+      'notes.p2s3d': '正在导师指导下推进中，笔记会随研究进展持续补充。',
+
+      /* —— ⌘K 新增命令 —— */
+      'cmd.bio': '复制个人简介',
+      'cmd.bioSub': '2 句话 + 网址',
+      'cmd.sound': '开关界面音效',
+      'cmd.soundSub': 'Web Audio',
+      'cmd.soundOn': '界面音效：已开启',
+      'cmd.soundOff': '界面音效：已关闭',
+      'cmd.replay': '重播开场动画',
+      'cmd.replaySub': '加载条',
+      'cmd.print': '打印 / 导出简历 PDF',
+      'cmd.printSub': 'A4',
+      'cmd.reel': '观看宣传短片',
+      'cmd.reelSub': '视频',
+      'reel.title': '宣传短片',
+      'reel.coming': '敬请期待 —— 短片尚未发布。',
+      'reel.close': '关闭',
+
+      'toast.soundOn': '界面音效：已开启',
+      'toast.soundOff': '界面音效：已关闭',
+      'toast.bioCopied': '个人简介已复制',
+      'toast.replay': '正在重播开场动画…',
+      'toast.reelSoon': '宣传短片 —— 敬请期待',
+
+      /* —— 微信二维码名片 —— */
+      'wechat.title': '微信',
+      'wechat.hint': '扫码添加，或复制下方微信号',
+      'wechat.id': '微信号',
+      'wechat.noqr': '二维码位 —— 放入 img/wechat-qr.png 即可启用',
+
+      /* —— 打印简历 —— */
+      'print.resume': '简历'
     }
   };
 

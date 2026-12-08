@@ -17,11 +17,16 @@
   var trailLine = document.getElementById('tracking-trail');
   var modeButtons = Array.prototype.slice.call(document.querySelectorAll('[data-track-mode]'));
   var algoButtons = Array.prototype.slice.call(document.querySelectorAll('[data-track-algo]'));
+  var dampButtons = Array.prototype.slice.call(document.querySelectorAll('[data-track-damp]'));
+  var scopeLine = document.getElementById('trackingScope');
+  var rippleEl = document.getElementById('trackingRipple');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   var TRAIL_FRAMES = 26;          // 轨迹保留的帧数（要求 20–30）
   var FIG8_SPEED = 0.95;          // 8 字巡航角速度（rad/s）
   var FIG8_AX = 32, FIG8_AY = 24; // 8 字幅度（百分比）
+  var STEP_INTERVAL = 2000;       // 阶跃模式：每约 2 秒跳变一次
+  var SCOPE_POINTS = 60;          // 示波器采样点数
 
   var target = { x: 50, y: 50 };
   var tracker = { x: 50, y: 50 };
@@ -29,13 +34,16 @@
   var integ = { x: 0, y: 0 };
   var prevErr = { x: 0, y: 0 };
   var history = [];
+  var scope = [];                  // 误差随时间变化（px）
 
   var mode = 'manual';
   var algo = 'direct';
+  var damping = 'under';           // under = 欠阻尼（超调震荡）/ critical = 临界阻尼（平稳收敛）
   var phase = 0;
   var frame = 0;
   var lastTime = 0;
   var lastStep = 0;
+  var stepTimer = 0;
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -59,6 +67,35 @@
     var dx = (target.x - tracker.x) / 100 * r.width;
     var dy = (target.y - tracker.y) / 100 * r.height;
     errorOut.textContent = Math.hypot(dx, dy).toFixed(1);
+  }
+
+  // 实时误差迷你示波器：把最近若干帧的 Error(t) 画成滚动折线
+  function paintScope() {
+    if (!scopeLine) return;
+    var r = plane.getBoundingClientRect();
+    if (!r.width) return;
+    var err = Math.hypot((target.x - tracker.x) / 100 * r.width, (target.y - tracker.y) / 100 * r.height);
+    scope.push(err);
+    if (scope.length > SCOPE_POINTS) scope.shift();
+    if (scope.length < 2) return;
+    var max = Math.max.apply(null, scope.concat([8]));   // 至少 8px 量程，避免平坦
+    var pts = scope.map(function (v, i) {
+      var x = (i / (SCOPE_POINTS - 1)) * 100;
+      var y = 34 - (v / max) * 30;
+      return x.toFixed(2) + ',' + y.toFixed(2);
+    }).join(' ');
+    scopeLine.setAttribute('points', pts);
+  }
+
+  // 触控涟漪：手指点按画布时的轻量反馈
+  function ripple(clientX, clientY) {
+    if (!rippleEl || reduced.matches) return;
+    var r = pad.getBoundingClientRect();
+    rippleEl.style.left = (clientX - r.left) + 'px';
+    rippleEl.style.top = (clientY - r.top) + 'px';
+    rippleEl.classList.remove('is-on');
+    void rippleEl.offsetWidth;
+    rippleEl.classList.add('is-on');
   }
 
   function paintTarget() {
@@ -104,6 +141,14 @@
       assign(50 + FIG8_AX * Math.sin(phase), 50 + FIG8_AY * Math.sin(phase * 2));
     }
 
+    // 阶跃响应：目标每隔约 2 秒随机跳变到新位置
+    if (mode === 'step') {
+      if (time - stepTimer >= STEP_INTERVAL) {
+        stepTimer = time;
+        assign(18 + Math.random() * 64, 18 + Math.random() * 64);
+      }
+    }
+
     var errX = target.x - tracker.x;
     var errY = target.y - tracker.y;
 
@@ -113,8 +158,9 @@
       vel.x = vel.y = 0;
     } else if (algo === 'pid') {
       // PID 阻尼：加速度 = Kp·e + Ki·∫e − Kd·v
+      // 欠阻尼：低阻尼 → 明显超调与震荡；临界阻尼：阻尼更大 → 平稳收敛无超调
       var dt = Math.min(elapsed, 50) / 1000;
-      var KP = 60, KI = 4, KD = 9;
+      var KP = 60, KI = 4, KD = damping === 'critical' ? 15.5 : 9;
       integ.x = clamp(integ.x + errX * dt, -20, 20);
       integ.y = clamp(integ.y + errY * dt, -20, 20);
       vel.x += (KP * errX + KI * integ.x - KD * vel.x) * dt;
@@ -134,7 +180,8 @@
 
     // 收敛阈值取 0.6%（约 3px）：肉眼已完全贴合，避免积分尾巴长时间拖尾
     var moving = Math.hypot(target.x - tracker.x, target.y - tracker.y) > 0.6;
-    if (!moving && mode !== 'fig8') {
+    var autoMode = mode === 'fig8' || mode === 'step';
+    if (!moving && !autoMode) {
       tracker.x = target.x; tracker.y = target.y;
       vel.x = vel.y = 0;
     }
@@ -145,8 +192,9 @@
     render();
     paintTrail();
     paintError();
+    paintScope();
 
-    if (moving || mode === 'fig8') frame = requestAnimationFrame(step);
+    if (moving || autoMode) frame = requestAnimationFrame(step);
     else lastTime = 0;
   }
 
@@ -166,12 +214,17 @@
   }
 
   function setMode(next) {
-    if (next !== 'manual' && next !== 'fig8') return mode;
+    if (next !== 'manual' && next !== 'fig8' && next !== 'step') return mode;
     mode = next;
     markButtons(modeButtons, 'data-track-mode', mode);
     if (mode === 'fig8') {
       phase = 0;
       history = [];
+      start();
+    } else if (mode === 'step') {
+      stepTimer = performance.now();
+      history = [];
+      assign(18 + Math.random() * 64, 18 + Math.random() * 64);
       start();
     } else {
       setTarget(target.x, target.y);
@@ -188,11 +241,25 @@
     return algo;
   }
 
+  // 阻尼预设：欠阻尼（超调震荡）/ 临界阻尼（平稳收敛）
+  function setDamping(next) {
+    if (next !== 'under' && next !== 'critical') return damping;
+    damping = next;
+    markButtons(dampButtons, 'data-track-damp', damping);
+    resetController();
+    start();
+    return damping;
+  }
+
+  function sfx() { if (window.HS_SOUND) window.HS_SOUND.play('tick'); }
   modeButtons.forEach(function (b) {
-    b.addEventListener('click', function () { setMode(b.getAttribute('data-track-mode')); });
+    b.addEventListener('click', function () { setMode(b.getAttribute('data-track-mode')); sfx(); });
   });
   algoButtons.forEach(function (b) {
-    b.addEventListener('click', function () { setAlgo(b.getAttribute('data-track-algo')); });
+    b.addEventListener('click', function () { setAlgo(b.getAttribute('data-track-algo')); sfx(); });
+  });
+  dampButtons.forEach(function (b) {
+    b.addEventListener('click', function () { setDamping(b.getAttribute('data-track-damp')); sfx(); });
   });
 
   /* ---------------- 指针 / 键盘 ---------------- */
@@ -201,6 +268,10 @@
     if (!rect.width || !rect.height) return;
     setTarget((event.clientX - rect.left) * 100 / rect.width, (event.clientY - rect.top) * 100 / rect.height);
   }
+
+  pad.addEventListener('pointerdown', function (event) {
+    ripple(event.clientX, event.clientY);
+  });
 
   pad.addEventListener('pointermove', function (event) {
     if (event.pointerType === 'touch' || mode !== 'manual') return;
@@ -229,12 +300,15 @@
   paintError();
   markButtons(modeButtons, 'data-track-mode', mode);
   markButtons(algoButtons, 'data-track-algo', algo);
+  markButtons(dampButtons, 'data-track-damp', damping);
 
   window.HS_TRACK = {
     setMode: setMode,
     setAlgo: setAlgo,
+    setDamping: setDamping,
     setTarget: setTarget,
     get mode() { return mode; },
-    get algo() { return algo; }
+    get algo() { return algo; },
+    get damping() { return damping; }
   };
 })();

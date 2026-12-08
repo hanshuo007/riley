@@ -497,7 +497,7 @@
   $$('[data-copy]').forEach(function (el) {
     el.addEventListener('click', function () {
       var text = el.getAttribute('data-copy');
-      copyText(text, function () { showToast(t('toast.copied') + text); });
+      copyText(text, function () { showToast(t('toast.copied') + text); if (window.HS_SOUND) window.HS_SOUND.play('ok'); });
     });
   });
   function fallback(text, cb) {
@@ -590,6 +590,25 @@
         setTimeout(function () {
           if (window.HS_TRACK) { window.HS_TRACK.setAlgo('pid'); window.HS_TRACK.setMode('fig8'); }
         }, 900);
+      } },
+      // —— 实验室升级新增命令 ——
+      { icon: ICO.cmd, label: t('cmd.bio'), sub: t('cmd.bioSub'), act: function () {
+        if (window.HS_BIO) window.HS_BIO();
+      } },
+      { icon: ICO.spark, label: t('cmd.sound'), sub: t('cmd.soundSub'), act: function () {
+        if (!window.HS_SOUND) return;
+        var on = window.HS_SOUND.toggle();
+        showToast(t(on ? 'toast.soundOn' : 'toast.soundOff'));
+      } },
+      { icon: ICO.up, label: t('cmd.replay'), sub: t('cmd.replaySub'), act: function () {
+        showToast(t('toast.replay'));
+        if (window.HS_REPLAY) window.HS_REPLAY();
+      } },
+      { icon: '文', label: t('cmd.print'), sub: t('cmd.printSub'), act: function () {
+        setTimeout(function () { window.print(); }, 220);
+      } },
+      { icon: ICO.out, label: t('cmd.reel'), sub: t('cmd.reelSub'), act: function () {
+        if (window.HS_REEL) window.HS_REEL();
       } }
     ];
   }
@@ -653,6 +672,7 @@
     if (!cmd) return;
     cmd.classList.add('is-open');
     cmd.setAttribute('aria-hidden', 'false');
+    if (window.HS_SOUND) window.HS_SOUND.play('open');
     if (cmdInput) cmdInput.value = '';
     renderCmd('');
     if (cmdInput) {
@@ -664,9 +684,11 @@
 
   function closeCmd() {
     if (!cmd) return;
+    var was = cmd.classList.contains('is-open');
     cmd.classList.remove('is-open');
     cmd.setAttribute('aria-hidden', 'true');
     if (cmdInput) cmdInput.blur();
+    if (was && window.HS_SOUND) window.HS_SOUND.play('close');
   }
 
   function toggleCmd() { isCmdOpen() ? closeCmd() : openCmd(); }
@@ -712,7 +734,7 @@
   if (I18N) {
     ['#langToggle', '#langToggleMenu'].forEach(function (sel) {
       var b = $(sel);
-      if (b) b.addEventListener('click', function (e) { e.preventDefault(); I18N.toggle(); });
+      if (b) b.addEventListener('click', function (e) { e.preventDefault(); if (window.HS_SOUND) window.HS_SOUND.play('tick'); I18N.toggle(); });
     });
 
     window.addEventListener('hs:langchange', function () {
