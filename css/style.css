@@ -1019,8 +1019,16 @@ body.is-ready .hero-latin{opacity:1;transform:none}
   font-size:13.5px;font-weight:600;
   box-shadow:0 16px 40px rgba(212,255,90,.3);
   transition:opacity .35s,transform .5s var(--ease);
+  /* 长文案（如 Copied: hs19856872203）在窄屏上不能撑成巨型胶囊 */
+  max-width:min(92vw,440px);
+  text-align:center;
+  overflow-wrap:anywhere;
+  word-break:break-word;
 }
 .toast.is-on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:480px){
+  .toast{font-size:12.5px;padding:9px 14px;border-radius:14px}
+}
 
 /* =========================================================
    彩蛋终端（⌘K 里的两个彩蛋）
@@ -1368,9 +1376,12 @@ html[data-lang="zh"] .footer-name--zh{display:flex}
   main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   .footer{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
   /* 彩蛋终端与准星角标让出胶囊位置 */
+  /* 胶囊让位：不能用 bottom（会与 top 同时约束把 toast 拉伸成巨条），
+     改用 translateY 在显示时上移 */
   .egg{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
   .xhair-badge{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
-  .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  .toast{top:calc(26px + env(safe-area-inset-bottom,0px));bottom:auto}
+  .toast.is-on{transform:translate(-50%,0)}
 }
 
 /* =========================================================
