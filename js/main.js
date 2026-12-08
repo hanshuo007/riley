@@ -133,6 +133,52 @@
     })();
   }
 
+  /* ---------------- 追踪准星（T 键，仅桌面） ---------------- */
+  var xhair = $('#xhair');
+  var xhFrame = xhair && xhair.querySelector('.xhair-frame');
+  var xhH = xhair && xhair.querySelector('.xhair-h');
+  var xhV = xhair && xhair.querySelector('.xhair-v');
+  var xhRead = $('#xhairRead');
+  var xhBadge = $('#xhairBadge');
+  var trackCursorOn = false;
+  var xhPos = { x: mouse.x, y: mouse.y };
+  var xhRaf = 0;
+
+  function xhLoop() {
+    xhRaf = 0;
+    if (!trackCursorOn) return;
+    // 准星框带滞后地追上指针，误差实时显示 —— 与 PROJECT 02 的追踪模型一致
+    var blend = reduce ? 1 : 1 - Math.exp(-16 / 120);
+    xhPos.x = lerp(xhPos.x, mouse.x, blend);
+    xhPos.y = lerp(xhPos.y, mouse.y, blend);
+    if (xhFrame) xhFrame.style.transform = 'translate3d(' + xhPos.x + 'px,' + xhPos.y + 'px,0)';
+    if (xhH) xhH.style.transform = 'translate3d(0,' + xhPos.y + 'px,0)';
+    if (xhV) xhV.style.transform = 'translate3d(' + xhPos.x + 'px,0,0)';
+    if (xhRead) {
+      var err = Math.hypot(mouse.x - xhPos.x, mouse.y - xhPos.y);
+      xhRead.textContent = 'ERR ' + err.toFixed(1) + ' px';
+      xhRead.style.transform = 'translate3d(' + (xhPos.x + 34) + 'px,' + (xhPos.y + 34) + 'px,0)';
+    }
+    xhRaf = requestAnimationFrame(xhLoop);
+  }
+
+  function setTrackCursor(on) {
+    if (!isFine) { showToast(t('toast.trackDesktop')); return false; }
+    trackCursorOn = !!on;
+    document.body.classList.toggle('track-cursor', trackCursorOn);
+    if (trackCursorOn) {
+      xhPos.x = mouse.x; xhPos.y = mouse.y;
+      if (!xhRaf) xhRaf = requestAnimationFrame(xhLoop);
+      if (xhBadge) xhBadge.textContent = t('hint.trackOn') + ' · T';
+      showToast(t('toast.trackOn'));
+    } else {
+      if (xhBadge) xhBadge.textContent = '';
+      showToast(t('toast.trackOff'));
+    }
+    return trackCursorOn;
+  }
+  function toggleTrackCursor() { return setTrackCursor(!trackCursorOn); }
+
   /* ---------------- 磁吸按钮 ---------------- */
   if (isFine && !reduce) {
     $$('[data-magnetic]').forEach(function (el) {
@@ -287,6 +333,13 @@
 
   /* ---------------- 粒子场（背景 canvas） ---------------- */
   var canvas = $('#field');
+  var particlesOn = true;
+  var pulseUntil = 0;
+  var bgEl = document.querySelector('.bg');
+  var pulseTimer = 0;
+  // 注意：strict 模式下块内的 function 声明是块级作用域，
+  // 所以开关函数必须在 canvas 块内以函数表达式赋值给外层变量。
+  var setParticles = function () { return particlesOn; };
   if (canvas) {
     var ctx = canvas.getContext('2d');
     var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -314,6 +367,10 @@
     window.addEventListener('mouseleave', function () { fx = -9999; fy = -9999; });
 
     function drawFrame() {
+      var now = performance.now();
+      // 脉冲：切换开启后约 1.5 秒内，连线半径与亮度短暂放大
+      var pulse = pulseUntil > now ? clamp((pulseUntil - now) / 1500, 0, 1) : 0;
+      var reach = 190 + pulse * 170;
       ctx.clearRect(0, 0, W, H);
       for (var i = 0; i < pts.length; i++) {
         var p = pts[i];
@@ -323,10 +380,10 @@
 
         var dx = fx - p.x, dy = fy - p.y;
         var dist = Math.sqrt(dx * dx + dy * dy);
-        var near = dist < 190;
+        var near = dist < reach;
 
         ctx.beginPath();
-        ctx.arc(p.x, p.y, near ? p.r + 1 : p.r, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, near ? p.r + 1 + pulse : p.r, 0, Math.PI * 2);
         ctx.fillStyle = near ? 'rgba(212,255,90,.85)' : 'rgba(255,255,255,.2)';
         ctx.fill();
 
@@ -334,19 +391,20 @@
         if (near) {
           ctx.beginPath();
           ctx.moveTo(p.x, p.y); ctx.lineTo(fx, fy);
-          ctx.strokeStyle = 'rgba(212,255,90,' + (0.16 * (1 - dist / 190)) + ')';
+          ctx.strokeStyle = 'rgba(212,255,90,' + (Math.min(0.6, 0.16 * (1 - dist / reach) * (1 + pulse * 1.6))) + ')';
           ctx.lineWidth = 1;
           ctx.stroke();
         }
         // 点与点连线
+        var link = 13000 * (1 + pulse * 1.2);
         for (var j = i + 1; j < pts.length; j++) {
           var q = pts[j];
           var ex = p.x - q.x, ey = p.y - q.y;
           var d2 = ex * ex + ey * ey;
-          if (d2 < 13000) {
+          if (d2 < link) {
             ctx.beginPath();
             ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = 'rgba(255,255,255,' + (0.06 * (1 - d2 / 13000)) + ')';
+            ctx.strokeStyle = 'rgba(255,255,255,' + (0.06 * (1 - d2 / link) * (1 + pulse)) + ')';
             ctx.lineWidth = 1;
             ctx.stroke();
           }
@@ -361,7 +419,7 @@
       rafId = requestAnimationFrame(loop);
     }
     function start() {
-      if (rafId !== null || document.hidden) return;
+      if (rafId !== null || document.hidden || !particlesOn) return;
       rafId = requestAnimationFrame(loop);
     }
     function stop() {
@@ -373,10 +431,30 @@
 
     if (reduce) {
       drawFrame();                 // 减少动效：只静态绘制一帧
-      window.addEventListener('resize', function () { resize(); drawFrame(); });
+      window.addEventListener('resize', function () { resize(); if (particlesOn) drawFrame(); });
     } else {
       start();
     }
+
+    // 粒子开关：关闭时清空画布；重新开启时附带一次约 1.5 秒的脉冲
+    setParticles = function (on) {
+      particlesOn = !!on;
+      if (!particlesOn) {
+        stop();
+        ctx.clearRect(0, 0, W, H);
+      } else {
+        pulseUntil = performance.now() + 1500;
+        if (reduce) { resize(); drawFrame(); }
+        else start();
+      }
+      if (bgEl) {
+        bgEl.classList.toggle('is-off', !particlesOn);
+        bgEl.classList.toggle('is-pulse', particlesOn);
+        clearTimeout(pulseTimer);
+        pulseTimer = setTimeout(function () { bgEl.classList.remove('is-pulse'); }, 1500);
+      }
+      return particlesOn;
+    };
   }
 
   /* ---------------- 项目截图切换 ---------------- */
@@ -430,6 +508,36 @@
     document.body.removeChild(ta);
   }
 
+  /* ---------------- 彩蛋终端 ---------------- */
+  var egg = $('#egg');
+  var eggBody = $('#eggBody');
+  var eggTimers = [];
+  var eggCloseTimer = 0;
+  function hideEgg() {
+    eggTimers.forEach(clearTimeout); eggTimers = [];
+    clearTimeout(eggCloseTimer);
+    if (!egg) return;
+    egg.classList.remove('is-on');
+    egg.setAttribute('aria-hidden', 'true');
+  }
+  function showEgg(keys) {
+    if (!egg || !eggBody) return;
+    hideEgg();
+    eggBody.innerHTML = '';
+    egg.classList.add('is-on');
+    egg.setAttribute('aria-hidden', 'false');
+    keys.forEach(function (key, i) {
+      eggTimers.push(setTimeout(function () {
+        var line = document.createElement('p');
+        line.className = 'egg-line' + (i === 0 ? ' egg-line--cmd' : '');
+        line.textContent = t(key);
+        eggBody.appendChild(line);
+      }, i * 520));
+    });
+    eggCloseTimer = setTimeout(hideEgg, keys.length * 520 + 3800);
+  }
+  if (egg) egg.addEventListener('click', hideEgg);
+
   /* ---------------- 命令面板 ---------------- */
   var cmd = $('#cmd');
   var cmdInput = $('#cmdInput');
@@ -447,7 +555,9 @@
   var ICO = {
     cmd: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9H9zM15 9V6.5A2.5 2.5 0 1 1 17.5 9H15zM9 15v2.5A2.5 2.5 0 1 1 6.5 15H9zM15 15v2.5a2.5 2.5 0 1 0 2.5-2.5H15z"/><rect x="9" y="9" width="6" height="6"/></svg>',
     out: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>',
-    up: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>'
+    up: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+    spark: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg>',
+    target: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>'
   };
 
   // 命令列表随语言重建
@@ -463,8 +573,24 @@
       { icon: ICO.cmd, label: t('cmd.copyWechat'), sub: t('cmd.copyWechatSub'), act: function () { copyText('hs19856872203', function () { showToast(t('toast.copied') + 'hs19856872203'); }); } },
       { icon: ICO.out, label: t('cmd.openGithub'), sub: 'GitHub', act: function () { window.open('https://github.com/hanshuo007', '_blank', 'noopener'); } },
       { icon: ICO.out, label: t('cmd.openProj'), sub: t('cmd.openProjSub'), act: function () { window.open('https://dadaohuifu.cn', '_blank', 'noopener'); } },
+      { icon: '文', label: t('cmd.lang'), sub: t('cmd.langSub'), act: function () { if (I18N) I18N.toggle(); } },
+      { icon: ICO.spark, label: t('cmd.particles'), sub: t('cmd.particlesSub'), act: function () {
+        var on = setParticles(!particlesOn);
+        showToast(t(on ? 'toast.particlesOn' : 'toast.particlesOff'));
+      } },
+      { icon: ICO.target, label: t('cmd.trackCursor'), sub: t('cmd.trackCursorSub'), act: function () { toggleTrackCursor(); } },
       { icon: ICO.up, label: t('cmd.top'), sub: t('cmd.topSub'), act: function () { go('#top'); } },
-      { icon: '文', label: t('cmd.lang'), sub: t('cmd.langSub'), act: function () { if (I18N) I18N.toggle(); } }
+      { icon: '$', label: t('cmd.eggUstb'), sub: t('cmd.eggUstbSub'), act: function () {
+        showEgg(['egg.ustb1', 'egg.ustb2', 'egg.ustb3']);
+      } },
+      { icon: '$', label: t('cmd.eggTrack'), sub: t('cmd.eggTrackSub'), act: function () {
+        go('#projects');
+        showEgg(['egg.track1', 'egg.track2', 'egg.track3']);
+        // 滚到追踪演示后自动切到 8 字巡航 + PID 阻尼
+        setTimeout(function () {
+          if (window.HS_TRACK) { window.HS_TRACK.setAlgo('pid'); window.HS_TRACK.setMode('fig8'); }
+        }, 900);
+      } }
     ];
   }
   buildCommands();
@@ -554,12 +680,22 @@
   if (cmdBackdrop) cmdBackdrop.addEventListener('click', closeCmd);
   if (cmdInput) cmdInput.addEventListener('input', function () { renderCmd(cmdInput.value.trim()); });
 
-  // 全局键盘：Ctrl/Command+K 唤起与切换、Esc 关闭、上下方向键选择、Enter 执行
+  // 全局键盘：Ctrl/Command+K 唤起与切换、Esc 关闭、上下方向键选择、Enter 执行、T 切换追踪准星
   document.addEventListener('keydown', function (e) {
     var k = (e.key || '').toLowerCase();
     if ((e.metaKey || e.ctrlKey) && k === 'k') {
       e.preventDefault();
       toggleCmd();
+      return;
+    }
+    if (e.key === 'Escape') hideEgg();
+    // T：追踪准星。输入框聚焦、命令面板打开或带修饰键时一律不触发
+    if (k === 't' && !e.metaKey && !e.ctrlKey && !e.altKey && !isCmdOpen()) {
+      var el = e.target;
+      var tag = el && el.tagName ? el.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (el && el.isContentEditable)) return;
+      e.preventDefault();
+      toggleTrackCursor();
       return;
     }
     if (!isCmdOpen()) {
@@ -595,6 +731,8 @@
         var k = on.getAttribute('data-alt-key');
         if (k) projMain.alt = t(k);
       }
+      // 追踪准星角标跟随语言
+      if (xhBadge) xhBadge.textContent = trackCursorOn ? (t('hint.trackOn') + ' · T') : '';
       onScroll();
     });
   }
