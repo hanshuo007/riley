@@ -424,6 +424,42 @@
   })();
 
   /* =======================================================
+     9b. 页脚大字：触屏高亮
+     桌面端靠 hover 点亮；触屏没有 hover，改为点按点亮 + 滚到底部自动点亮一次
+     ======================================================= */
+  (function footerGlow() {
+    var nameEl = document.querySelector('.footer-name');
+    if (!nameEl) return;
+    var litTimer = 0;
+
+    function lit(on) {
+      $$('.footer-name span').forEach(function (s) { s.classList.toggle('is-lit', on); });
+    }
+    function flash(ms) {
+      lit(true);
+      clearTimeout(litTimer);
+      litTimer = setTimeout(function () { lit(false); }, ms || 900);
+    }
+
+    // 点按任意一个字母/汉字 → 点亮
+    $$('.footer-name span').forEach(function (s) {
+      s.addEventListener('click', function () { flash(1100); });
+      s.addEventListener('touchstart', function () { flash(1100); }, { passive: true });
+    });
+
+    // 滚到页脚可见时自动点亮一次，像金属铭牌亮一下
+    var footer = document.querySelector('.footer');
+    if (footer && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { flash(1400); io.disconnect(); }
+        });
+      }, { threshold: 0.5 });
+      io.observe(nameEl);
+    }
+  })();
+
+  /* =======================================================
      语言切换后刷新动态文案
      ======================================================= */
   window.addEventListener('hs:langchange', function () {

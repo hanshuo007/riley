@@ -1071,6 +1071,23 @@ body.is-ready .hero-latin{opacity:1;transform:none}
   .proj-thumb:hover{opacity:.5;transform:none}
   .proj-stage:hover img{transform:none}
   .marquee:hover .marquee-track{animation-play-state:running}
+
+  /* 触屏没有 hover：页脚大字默认更亮，避免只是一圈看不见的淡描边 */
+  .footer-name{
+    -webkit-text-stroke:1px rgba(255,255,255,.26);
+  }
+  .footer-name span{
+    color:transparent;
+    -webkit-text-stroke:1px rgba(255,255,255,.26);
+    transition:color .35s var(--ease),transform .5s var(--ease),-webkit-text-stroke-color .35s;
+  }
+  /* 点按名字：点亮为实心电光绿并上浮（与桌面 hover 同款） */
+  .footer-name span:active,
+  .footer-name span.is-lit{
+    color:var(--accent);
+    -webkit-text-stroke:0;
+    transform:translateY(-6px);
+  }
 }
 
 /* =========================================================
