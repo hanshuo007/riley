@@ -52,8 +52,11 @@
   if (skipLoader) {
     finishLoad(true);
   } else {
-    var t0 = performance.now();
-    var DURATION = 900;
+    // 下载脚本期间开屏动画已经开始，计入这段时间，避免慢网重复等待。
+    var intro = loader && loader.getAnimations && loader.getAnimations()[0];
+    var elapsedIntro = (intro && intro.currentTime) || 0;
+    var t0 = performance.now() - elapsedIntro;
+    var DURATION = 650;
     (function step() {
       if (loaded) return;
       var p = clamp((performance.now() - t0) / DURATION, 0, 1);
@@ -61,7 +64,8 @@
       if (fill) fill.style.transform = 'scaleX(' + eased + ')';
       if (num) num.textContent = String(Math.round(eased * 100)).padStart(3, '0');
       if (p < 1) requestAnimationFrame(step);
-      else setTimeout(function () { finishLoad(false); }, 160);
+      // CSS 兜底已经揭幕时不要再次盖住页面。
+      else finishLoad(elapsedIntro >= 3200);
     })();
     // 兜底：标签页在后台被节流时也必须揭开
     setTimeout(function () { finishLoad(false); }, 2600);
@@ -72,14 +76,22 @@
     timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
   });
   function tickClock() {
-    $('#heroClock').textContent = beijingClock.format(new Date());
+    var now = new Date();
+    $('#heroClock').textContent = beijingClock.format(now);
+    clockTimer = setTimeout(tickClock, 60000 - now.getTime() % 60000);
   }
+  var clockTimer;
   tickClock();
-  setInterval(tickClock, 1000);
+  document.addEventListener('visibilitychange', function () {
+    clearTimeout(clockTimer);
+    if (!document.hidden) tickClock();
+  });
   var y = $('#year'); if (y) y.textContent = new Date().getFullYear();
 
   /* ---------------- 打字机 ---------------- */
+  var typingTimer;
   function startTypewriter() {
+    clearTimeout(typingTimer);
     var el = $('#typewriter');
     if (!el) return;
     var text = el.textContent.trim();
@@ -89,7 +101,7 @@
       if (i <= text.length) {
         el.textContent = text.slice(0, i);
         i++;
-        setTimeout(step, 90);
+        typingTimer = setTimeout(step, 90);
       }
     })();
   }
@@ -104,9 +116,12 @@
   var dotPos = { x: mouse.x, y: mouse.y };
 
   if (isFine && cursor) {
+    var cursorFrame = 0;
     document.body.classList.add('cursor-ready');
     window.addEventListener('mousemove', function (e) {
       mouse.x = e.clientX; mouse.y = e.clientY;
+      if (!cursorFrame) cursorFrame = requestAnimationFrame(renderCursor);
+      if (trackCursorOn && !xhRaf) xhRaf = requestAnimationFrame(xhLoop);
     }, { passive: true });
 
     document.addEventListener('mouseover', function (e) {
@@ -120,7 +135,7 @@
     document.addEventListener('mousedown', function () { cursor.classList.add('is-down'); });
     document.addEventListener('mouseup', function () { cursor.classList.remove('is-down'); });
 
-    (function renderCursor() {
+    function renderCursor() {
       dotPos.x = lerp(dotPos.x, mouse.x, 0.5);
       dotPos.y = lerp(dotPos.y, mouse.y, 0.5);
       ringPos.x = lerp(ringPos.x, mouse.x, 0.16);
@@ -129,8 +144,10 @@
       ring.style.transform = 'translate3d(' + ringPos.x + 'px,' + ringPos.y + 'px,0)';
       label.style.setProperty('--lx', ringPos.x + 'px');
       label.style.setProperty('--ly', ringPos.y + 'px');
-      requestAnimationFrame(renderCursor);
-    })();
+      var moving = Math.hypot(ringPos.x - mouse.x, ringPos.y - mouse.y) > 0.05;
+      cursorFrame = moving ? requestAnimationFrame(renderCursor) : 0;
+    }
+    renderCursor();
   }
 
   /* ---------------- 追踪准星（T 键，仅桌面） ---------------- */
@@ -154,12 +171,12 @@
     if (xhFrame) xhFrame.style.transform = 'translate3d(' + xhPos.x + 'px,' + xhPos.y + 'px,0)';
     if (xhH) xhH.style.transform = 'translate3d(0,' + xhPos.y + 'px,0)';
     if (xhV) xhV.style.transform = 'translate3d(' + xhPos.x + 'px,0,0)';
+    var err = Math.hypot(mouse.x - xhPos.x, mouse.y - xhPos.y);
     if (xhRead) {
-      var err = Math.hypot(mouse.x - xhPos.x, mouse.y - xhPos.y);
       xhRead.textContent = 'ERR ' + err.toFixed(1) + ' px';
       xhRead.style.transform = 'translate3d(' + (xhPos.x + 34) + 'px,' + (xhPos.y + 34) + 'px,0)';
     }
-    xhRaf = requestAnimationFrame(xhLoop);
+    if (err > 0.05) xhRaf = requestAnimationFrame(xhLoop);
   }
 
   function setTrackCursor(on) {
@@ -361,26 +378,30 @@
       }
     }
     resize();
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', function () {
+      resize();
+      if (reduce && particlesOn) drawFrame(0);
+    });
 
     window.addEventListener('mousemove', function (e) { fx = e.clientX; fy = e.clientY; }, { passive: true });
     window.addEventListener('mouseleave', function () { fx = -9999; fy = -9999; });
 
-    function drawFrame() {
+    function drawFrame(speed) {
       var now = performance.now();
       // 脉冲：切换开启后约 1.5 秒内，连线半径与亮度短暂放大
       var pulse = pulseUntil > now ? clamp((pulseUntil - now) / 1500, 0, 1) : 0;
       var reach = 190 + pulse * 170;
+      var link = 13000 * (1 + pulse * 1.2);
       ctx.clearRect(0, 0, W, H);
       for (var i = 0; i < pts.length; i++) {
         var p = pts[i];
-        p.x += p.vx; p.y += p.vy;
+        p.x += p.vx * speed; p.y += p.vy * speed;
         if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
         if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
 
         var dx = fx - p.x, dy = fy - p.y;
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        var near = dist < reach;
+        var dist2 = dx * dx + dy * dy;
+        var near = dist2 < reach * reach;
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, near ? p.r + 1 + pulse : p.r, 0, Math.PI * 2);
@@ -391,12 +412,11 @@
         if (near) {
           ctx.beginPath();
           ctx.moveTo(p.x, p.y); ctx.lineTo(fx, fy);
-          ctx.strokeStyle = 'rgba(212,255,90,' + (Math.min(0.6, 0.16 * (1 - dist / reach) * (1 + pulse * 1.6))) + ')';
+          ctx.strokeStyle = 'rgba(212,255,90,' + (Math.min(0.6, 0.16 * (1 - Math.sqrt(dist2) / reach) * (1 + pulse * 1.6))) + ')';
           ctx.lineWidth = 1;
           ctx.stroke();
         }
         // 点与点连线
-        var link = 13000 * (1 + pulse * 1.2);
         for (var j = i + 1; j < pts.length; j++) {
           var q = pts[j];
           var ex = p.x - q.x, ey = p.y - q.y;
@@ -414,12 +434,20 @@
 
     // 页面不可见时暂停 rAF 循环，回到前台再恢复
     var rafId = null;
-    function loop() {
-      drawFrame();
+    // 按时间推进位置，避免高刷屏加速粒子。触屏背景降低重绘频率。
+    var interval = 1000 / (isFine ? 60 : 30);
+    var lastDraw = 0, nextDraw = 0;
+    function loop(time) {
+      if (time >= nextDraw - 1) {
+        drawFrame(lastDraw ? Math.min(time - lastDraw, 64) * 0.06 : 1);
+        lastDraw = time;
+        nextDraw = time - nextDraw >= interval ? time + interval : nextDraw + interval;
+      }
       rafId = requestAnimationFrame(loop);
     }
     function start() {
-      if (rafId !== null || document.hidden || !particlesOn) return;
+      if (reduce || rafId !== null || document.hidden || !particlesOn) return;
+      lastDraw = nextDraw = 0;
       rafId = requestAnimationFrame(loop);
     }
     function stop() {
@@ -430,8 +458,7 @@
     });
 
     if (reduce) {
-      drawFrame();                 // 减少动效：只静态绘制一帧
-      window.addEventListener('resize', function () { resize(); if (particlesOn) drawFrame(); });
+      drawFrame(0);
     } else {
       start();
     }
@@ -444,7 +471,7 @@
         ctx.clearRect(0, 0, W, H);
       } else {
         pulseUntil = performance.now() + 1500;
-        if (reduce) { resize(); drawFrame(); }
+        if (reduce) drawFrame(0);
         else start();
       }
       if (bgEl) {

@@ -76,9 +76,8 @@
   };
 
   /* =======================================================
-     1. Preloader 会话记忆 + Replay intro
+     1. Replay intro（首次播放及会话记忆由 main.js 管理）
      ======================================================= */
-  var SEEN_KEY = 'hs_loader_seen';
   var loader = $('#loader');
   var loaderFill = $('#loaderFill');
   var loaderNum = $('#loaderNum');
@@ -89,6 +88,7 @@
     var DURATION = 900;
     var t0 = performance.now();
     loader.style.display = '';
+    loader.classList.add('is-replay');
     loader.classList.remove('is-done');
     document.body.classList.add('is-loading');
     document.body.classList.remove('is-ready');
@@ -110,27 +110,6 @@
     })();
   }
   window.HS_REPLAY = replayIntro;
-
-  // 会话内二次访问：把已播过的加载动画缩短到 ~0.25s 快速掠过
-  (function quickPass() {
-    var seen = false;
-    try {
-      seen = window.sessionStorage.getItem(SEEN_KEY) === '1';
-      window.sessionStorage.setItem(SEEN_KEY, '1');
-    } catch (e) { /* ignore */ }
-    if (!seen || !loader || reduce) return;
-    // 注意：main.js 在 seen 时已用 finishLoad(true) 隐藏了 loader。
-    // 这里若把 display 重新打开，fixed 的 loader 会盖住全屏并拦截滚动与点击，
-    // 因此只做进度条快闪，不再重新显示 loader 容器。
-    var t0 = performance.now();
-    var D = 250;
-    (function step() {
-      var p = Math.min((performance.now() - t0) / D, 1);
-      if (loaderFill) loaderFill.style.transform = 'scaleX(' + p + ')';
-      if (loaderNum) loaderNum.textContent = String(Math.round(p * 100)).padStart(3, '0');
-      if (p < 1) requestAnimationFrame(step);
-    })();
-  })();
 
   /* =======================================================
      2. BEIJING 时钟时段微状态
@@ -158,36 +137,6 @@
   }
   paintPhase();
   setInterval(paintPhase, 60000);
-
-  /* =======================================================
-     3. 粒子网络滚动惯性（复用 main.js 的 canvas 绘制）
-     通过 CSS 变量向粒子场注入速度脉冲，停止滚动后平滑衰减
-     ======================================================= */
-  var lastScrollY = window.scrollY || 0;
-  var scrollVel = 0;
-  var scrollBoost = 0;
-  var fieldCanvas = $('#field');
-  function onScrollInertia() {
-    var y = window.scrollY || document.documentElement.scrollTop;
-    var v = y - lastScrollY;
-    lastScrollY = y;
-    scrollVel = scrollVel * 0.82 + v * 0.18;
-    scrollBoost = Math.min(1, Math.abs(scrollVel) / 60);
-    if (fieldCanvas) fieldCanvas.style.setProperty('--scroll-boost', scrollBoost.toFixed(3));
-  }
-  window.addEventListener('scroll', onScrollInertia, { passive: true });
-  // 衰减回原本的缓慢漂浮
-  (function decay() {
-    if (scrollBoost > 0.002) {
-      scrollVel *= 0.9;
-      scrollBoost = Math.min(1, Math.abs(scrollVel) / 60);
-      if (fieldCanvas) fieldCanvas.style.setProperty('--scroll-boost', scrollBoost.toFixed(3));
-    } else if (scrollBoost !== 0) {
-      scrollBoost = 0;
-      if (fieldCanvas) fieldCanvas.style.setProperty('--scroll-boost', '0');
-    }
-    requestAnimationFrame(decay);
-  })();
 
   /* =======================================================
      4. 追踪光标坐标彩蛋（悬停可点击按钮 / 按住 Shift）

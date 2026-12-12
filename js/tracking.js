@@ -61,20 +61,16 @@
     trailLine.setAttribute('points', pts);
   }
 
-  function paintError() {
-    if (!errorOut) return;
-    var r = plane.getBoundingClientRect();
-    var dx = (target.x - tracker.x) / 100 * r.width;
-    var dy = (target.y - tracker.y) / 100 * r.height;
-    errorOut.textContent = Math.hypot(dx, dy).toFixed(1);
+  // 读数与示波器共享本帧的尺寸和误差，避免写入 DOM 后再次触发布局。
+  function paintError(rect) {
+    var dx = (target.x - tracker.x) / 100 * rect.width;
+    var dy = (target.y - tracker.y) / 100 * rect.height;
+    var err = Math.hypot(dx, dy);
+    if (errorOut) errorOut.textContent = err.toFixed(1);
+    if (scopeLine && rect.width) paintScope(err);
   }
 
-  // 实时误差迷你示波器：把最近若干帧的 Error(t) 画成滚动折线
-  function paintScope() {
-    if (!scopeLine) return;
-    var r = plane.getBoundingClientRect();
-    if (!r.width) return;
-    var err = Math.hypot((target.x - tracker.x) / 100 * r.width, (target.y - tracker.y) / 100 * r.height);
+  function paintScope(err) {
     scope.push(err);
     if (scope.length > SCOPE_POINTS) scope.shift();
     if (scope.length < 2) return;
@@ -132,6 +128,7 @@
     var elapsed = lastTime ? Math.min(time - lastTime, 80) : 16;
     lastTime = time;
     var reduce = reduced.matches;
+    var rect = plane.getBoundingClientRect();
 
     // 8 字巡航：目标沿双轴连续运动
     if (mode === 'fig8') {
@@ -191,17 +188,41 @@
 
     render();
     paintTrail();
-    paintError();
-    paintScope();
+    paintError(rect);
 
     if (moving || autoMode) frame = requestAnimationFrame(step);
     else lastTime = 0;
   }
 
+  // 离开视口时冻结演示，保留当前模式和 PID 状态。返回时从小时间步继续。
+  var visible = true;
+  var pending = false;
   function start() {
     if (frame) return;
+    if (!visible || document.hidden) { pending = true; return; }
+    pending = false;
     lastTime = 0;
     frame = requestAnimationFrame(step);
+  }
+
+  function syncPlayback() {
+    if (!visible || document.hidden) {
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        pending = true;
+      }
+    } else if (pending) {
+      start();
+    }
+  }
+  document.addEventListener('visibilitychange', syncPlayback);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      visible = entries[entries.length - 1].isIntersecting;
+      syncPlayback();
+    });
+    observer.observe(pad.closest('.tracking-console') || pad);
   }
 
   /* ---------------- 模式 / 算法切换 ---------------- */
@@ -297,7 +318,7 @@
   // 初始化
   paintTarget();
   render();
-  paintError();
+  paintError(plane.getBoundingClientRect());
   markButtons(modeButtons, 'data-track-mode', mode);
   markButtons(algoButtons, 'data-track-algo', algo);
   markButtons(dampButtons, 'data-track-damp', damping);
