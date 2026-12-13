@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050817">
 <title>The Future of AI — The Intelligence Explosion</title>
 <meta name="description" content="A nine-act interactive presentation on AI, recursive improvement and the intelligence explosion. With real-time 3D graphics and a generative score.">
@@ -11,13 +11,18 @@
 <meta property="og:description" content="What happens when AI starts building its successor? A presentation in nine acts.">
 <meta property="og:url" content="https://riley.dadaohuifu.cn/ai/">
 <meta property="og:type" content="website">
+<!-- Placeholder until the 1200 x 630 PNG is available at img/og-ai.png beside index.html. -->
+<meta property="og:image" content="https://riley.dadaohuifu.cn/ai/img/og-ai.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2309132d' rx='7'/%3E%3Cpath d='M4 25 Q22 25 26 5' fill='none' stroke='%235cefff' stroke-width='3'/%3E%3C/svg%3E">
-<script async src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--accent:#8de9ff}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050711;font-family:Arial,Helvetica,sans-serif}
-body{touch-action:none;overscroll-behavior:none}
+body{touch-action:pinch-zoom;overscroll-behavior:none}
 button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
 button:focus-visible{outline:2px solid #74dfff;outline-offset:4px}
 #stage{position:absolute;inset:0;margin:auto;overflow:hidden;background:#fff}
@@ -65,7 +70,9 @@ body.office,body.office #stage{background:white}
 #toast.show{opacity:1}
 #still{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;z-index:110}
 #still svg{width:100%;height:100%;display:block}
-#failure{display:none;position:fixed;left:0;right:0;top:0;padding:12px 18px;padding-top:calc(12px + env(safe-area-inset-top,0px));text-align:center;font:14px/1.6 Arial,"Microsoft YaHei",sans-serif;color:#46566d;background:#f3f7fd;border-bottom:1px solid #d7e3f4;z-index:112}
+#failure,#failure .runtime,body.runtime-error #failure .graphics{display:none}
+body.runtime-error #failure .runtime{display:block}
+.notice{position:fixed;left:0;right:0;top:0;padding:12px 18px;padding-top:calc(12px + env(safe-area-inset-top,0px));text-align:center;font:14px/1.6 Arial,"Microsoft YaHei",sans-serif;color:#46566d;background:#f3f7fd;border-bottom:1px solid #d7e3f4;z-index:112}
 body.ready #still{display:none}
 body.limited #failure{display:block}
 body.limited{background:white;cursor:auto}
@@ -117,10 +124,6 @@ body.hideMouse{cursor:none}
 </div>
 
 <div id="progress"></div>
-<aside id="notes">
- <div id="noteTitle"></div>
- <div id="noteBody"></div>
-</aside>
 <div id="toast"></div>
 <div id="still">
  <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Future of AI. An Overview.">
@@ -132,10 +135,39 @@ body.hideMouse{cursor:none}
   <path fill="#a9c0e2" d="M0 1050h1920v5H0z"/><path fill="#3f6fb5" d="M0 1058h1920v22H0z"/>
  </svg>
 </div>
-<div id="failure" role="status" lang="zh-CN">当前环境未开启 WebGL，建议用电脑 Chrome/Edge 浏览器打开以体验完整 3D 效果</div>
+<div id="failure" class="notice" role="status">
+ <div class="graphics"><span lang="zh-CN">当前环境未开启 WebGL，建议用电脑 Chrome/Edge 浏览器打开以体验完整 3D 效果。</span><br>
+ WebGL is unavailable. Open this page in Chrome or Edge on a computer for the full 3D experience.</div>
+ <div class="runtime"><span lang="zh-CN">演示遇到异常，已保留静态封面。请刷新页面重试。</span><br>
+ The presentation stopped. The cover is still available. Reload the page to try again.</div>
+</div>
+<noscript><div class="notice" role="status">
+ <span lang="zh-CN">请启用 JavaScript 以播放演示。当前显示静态封面。</span><br>
+ Enable JavaScript to play the presentation. The static cover is shown below.
+</div></noscript>
 
 <script>
-/* Bundled, byte-verified fallback for local files and unreliable CDN connections.
+// Install before Three.js so a parse or startup error also has a static fallback.
+const deckGuard=(()=>{
+ let fatal=false;
+ function show(){
+  document.body.classList.remove('ready','hideMouse');
+  document.body.classList.add('limited');
+ }
+ function stop(){
+  if(fatal)return;
+  fatal=true;
+  document.body.classList.add('runtime-error');
+  show();
+  window.dispatchEvent(new Event('deck-failure'));
+ }
+ window.addEventListener('error',stop);
+ window.addEventListener('unhandledrejection',stop);
+ return {show,stop,get fatal(){return fatal}};
+})();
+</script>
+<script>
+/* Inline Three.js r128. Keep the license with the bundled library.
 The MIT License
 
 Copyright © 2010-2021 three.js authors
@@ -1088,13 +1120,39 @@ window.deckThree=window.THREE;
 
 (()=>{
 const $=id=>document.getElementById(id);
+const prefs={
+ read(key,fallback){
+  try{
+   const value=localStorage.getItem('riley.ai.'+key);
+   if(value==='true'||value==='false')return value==='true';
+  }catch{}
+  return fallback;
+ },
+ write(key,value){
+  try{localStorage.setItem('riley.ai.'+key,String(value))}catch{}
+ }
+};
+const notesAllowed=!new URLSearchParams(location.search).getAll('notes').includes('0');
+if(notesAllowed){
+ const panel=document.createElement('aside');
+ panel.id='notes';
+ for(const id of ['noteTitle','noteBody']){
+  const item=document.createElement('div');item.id=id;panel.appendChild(item);
+ }
+ $('toast').before(panel);
+}else{
+ $('noteButton').remove();
+ // Keep the inline script text out of live DOM snapshots too. Source remains public.
+ if(document.currentScript)document.currentScript.remove();
+}
 let limited=false;
 function fail(){
  limited=true;
- document.body.classList.remove('ready','hideMouse');
- document.body.classList.add('limited');
+ deckGuard.show();
 }
-if(!window.deckThree){fail();return}
+if(deckGuard.fatal)return;
+if(!window.deckThree){deckGuard.stop();return}
+window.addEventListener('deck-failure',()=>{limited=true});
 
 const T=window.deckThree;
 const PI=Math.PI,TAU=2*PI;
@@ -1111,6 +1169,8 @@ const C=x=>new T.Color(x);
 const pad=i=>String(i).padStart(2,"0");
 const stage=$("stage");
 const pointer={x:0,y:0,tx:0,ty:0};
+const motionQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
+const motionScale=()=>motionQuery.matches ? .5 : 1;
 
 function randomGenerator(seed){
  return ()=>{
@@ -1152,6 +1212,7 @@ const hudCamera=new T.OrthographicCamera(-8,8,4.5,-4.5,.01,100);
 hudCamera.position.z=10;
 
 let W=1920,H=1080,ratio=1,pipeline,fitX=1,fitY=1;
+const textSurfaces=new Set();
 const depthCamera=new T.PerspectiveCamera(49,16/9,.03,50);
 depthCamera.position.z=10;
 function filmGate(cam){
@@ -1176,6 +1237,7 @@ function resize(){
  transfer.width=renderer.domElement.width;
  transfer.height=renderer.domElement.height;
  if(pipeline)pipeline.resize();
+ for(const surface of textSurfaces)surface.resize();
  document.documentElement.style.setProperty('--deckWidth',W+'px');
  document.documentElement.style.setProperty('--deckHeight',H+'px');
 }
@@ -1354,8 +1416,40 @@ function canvasTexture(width,height,paint){
  return {canvas,ctx,texture};
 }
 
+// Keep layout in logical slide coordinates. Only the backing store changes with DPI.
+function textSurface(paint,width=1920,height=1080){
+ const data=canvasTexture(1,1);
+ const {canvas,ctx,texture}=data;
+ function repaint(draw=paint){
+  paint=draw;
+  ctx.save();
+  try{
+   ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
+   ctx.clearRect(0,0,width,height);
+   paint(ctx,width,height);
+  }finally{ctx.restore()}
+  texture.needsUpdate=true;
+ }
+ function resizeSurface(){
+  const output=renderer.domElement;
+  const coverage=Math.min(output.width/width,output.height/height);
+  const max=renderer.capabilities.maxTextureSize;
+  const scale=Math.min(1.5,2880/width,1620/height,max/width,max/height,
+   Math.max(1,ratio,coverage));
+  const w=Math.round(width*scale),h=Math.round(height*scale);
+  if(canvas.width===w&&canvas.height===h)return;
+  canvas.width=w;canvas.height=h;
+  repaint();
+ }
+ data.resize=resizeSurface;data.repaint=repaint;
+ resizeSurface();
+ textSurfaces.add(data);
+ texture.addEventListener('dispose',()=>textSurfaces.delete(data));
+ return data;
+}
+
 function makeTextPlane(parent,paint,width=1920,height=1080){
- const data=canvasTexture(width,height,paint);
+ const data=textSurface(paint,width,height);
  const material=new T.MeshBasicMaterial({
   map:data.texture,transparent:true,depthTest:false,depthWrite:false,
   toneMapped:false,side:T.DoubleSide
@@ -1363,11 +1457,7 @@ function makeTextPlane(parent,paint,width=1920,height=1080){
  const mesh=addMesh(parent,new T.PlaneGeometry(16,9),material);
  mesh.frustumCulled=false;
  mesh.renderOrder=20;
- mesh.repaint=fn=>{
-  data.ctx.clearRect(0,0,width,height);
-  fn(data.ctx,width,height);
-  data.texture.needsUpdate=true;
- };
+ mesh.repaint=data.repaint;
  mesh.ctx=data.ctx;
  mesh.canvas=data.canvas;
  return mesh;
@@ -1638,15 +1728,24 @@ function makeLine(parent,points,color,opacity=1){
  return obj;
 }
 
+// Apply the motion preference outside the authored shot scripts.
+class ShotCamera extends T.PerspectiveCamera{
+ rotateZ(angle){return super.rotateZ(angle*motionScale())}
+}
+
 function lerpCamera(camera,position,target,dt,speed=3,parallax=.15){
  const c=camera.userData;
  if(!c.look)c.look=target.clone();
+ if(!c.origin){c.origin=camera.position.clone();c.aim=c.look.clone()}
+ const amplitude=motionScale();
+ const goal=amplitude===1?target:c.aim.clone().lerp(target,amplitude);
  const p=position.clone();
+ if(amplitude!==1)p.lerp(c.origin,1-amplitude);
  p.x+=pointer.x*parallax;
  p.y+=pointer.y*parallax*.55;
  const k=1-Math.exp(-speed*dt);
  camera.position.lerp(p,k);
- c.look.lerp(target,k);
+ c.look.lerp(goal,k);
  camera.lookAt(c.look);
  camera.updateMatrixWorld();
 }
@@ -1678,7 +1777,7 @@ function disposeScene(root){
 
 class SynthEngine{
  constructor(){
-  this.ctx=null;this.muted=false;this.voices=[];
+  this.ctx=null;this.muted=prefs.read('muted',motionQuery.matches);this.voices=[];
  }
  unlock(){
   if(this.ctx){
@@ -1905,6 +2004,9 @@ class SynthEngine{
 }
 
 const audio=new SynthEngine();
+window.addEventListener('deck-failure',()=>{
+ if(audio.ctx)audio.ctx.suspend().catch(()=>{});
+});
 
 /* The original office template */
 
@@ -2041,7 +2143,7 @@ function linearMesh(parent,g,m){
 }
 
 function foldPaper(parent){
- const sheet=canvasTexture(1920,1080,c=>revision(c,11,false));
+ const sheet=textSurface(c=>revision(c,11,false));
  const g=new T.InstancedBufferGeometry();
  const tile=new T.PlaneGeometry(1,1,16,10);
  g.index=tile.index;
@@ -3797,13 +3899,33 @@ const SCENES=[
 
 /* Presentation director */
 
+function readAct(){
+ const match=/^#act-([1-9])$/.exec(location.hash);
+ return match?Number(match[1])-1:0;
+}
+function syncAct(index,mode){
+ const hash='#act-'+(index+1);
+ if(mode==='none'||location.hash===hash)return;
+ try{
+  if(mode==='replace')history.replaceState(history.state,'',hash);
+  else history.pushState(history.state,'',hash);
+ }catch{
+  // Some file viewers only permit fragment navigation.
+  try{
+   if(mode==='replace')location.replace(hash);
+   else location.hash=hash;
+  }catch{}
+ }
+}
+
 class SceneDirector{
  constructor(){
   this.index=-1;
   this.current=null;
   this.started=false;
   this.auto=false;
-  this.notes=false;
+  this.notes=notesAllowed&&prefs.read('notes',false);
+  if(notesAllowed)$('notes').classList.toggle('visible',this.notes);
   this.time=0;
   this.last=performance.now();
   this.transitionTime=0;
@@ -3812,12 +3934,13 @@ class SceneDirector{
   this.idleTimer=0;
   this.toastTimer=0;
   this.total=SCENES.reduce((sum,s)=>sum+s.duration,0);
-  this.enter(0,false);
+  this.enter(readAct(),false,'replace');
+  this.updateControls();
   this.frame=this.frame.bind(this);
   requestAnimationFrame(this.frame);
  }
 
- enter(index,transition=true){
+ enter(index,transition=true,historyMode="push"){
   if(index<0||index>=SCENES.length)return;
   const previous=this.index;
   const bridge=previous===1&&index===2&&this.time>=19.85;
@@ -3849,7 +3972,7 @@ class SceneDirector{
   }
   this.time=0;
   const definition=SCENES[index];
-  const cam=new T.PerspectiveCamera(
+  const cam=new ShotCamera(
    2*Math.atan(.45)*180/PI,16/9,.04,350
   );
   filmGate(cam);
@@ -3875,9 +3998,13 @@ class SceneDirector{
    audio.scene(index);
    if(!this.auto&&index!==8)this.wake();
   }
+  syncAct(index,historyMode);
+  this.lastView='';
   $("counter").textContent=pad(index+1)+" / 09";
-  $("noteTitle").textContent=`${pad(index+1)}   /   ${definition.title}`;
-  $("noteBody").textContent=definition.note;
+  if(notesAllowed){
+   $("noteTitle").textContent=`${pad(index+1)}   /   ${definition.title}`;
+   $("noteBody").textContent=definition.note;
+  }
   $("prev").style.opacity=index===0?.3:1;
   $("next").title=index===8?"Replay":"Next · Right arrow";
   $("next").setAttribute("aria-label",index===8?"Replay":"Next");
@@ -3886,7 +4013,7 @@ class SceneDirector{
   if(index===8)this.callbackTime=this.last;
  }
 
- start(auto=true){
+ start(auto=!motionQuery.matches){
   if(this.started)return;
   this.started=true;
   if(this.current.hint)this.current.hint.visible=false;
@@ -3898,6 +4025,7 @@ class SceneDirector{
   this.updateControls();
   this.time=0;
   this.last=performance.now();
+  if(this.index===8)this.callbackTime=this.last;
   this.wake();
   if(this.index===0)$("controls").classList.add("idle");
  }
@@ -3905,7 +4033,7 @@ class SceneDirector{
  next(){
   if(!this.started){this.start();return}
   if(this.index<8)this.enter(this.index+1);
-  else {this.auto=true;this.enter(0,false);this.updateControls();this.wake()}
+  else {this.auto=!motionQuery.matches;this.enter(0,false);this.updateControls();this.wake()}
  }
 
  previous(){
@@ -3923,7 +4051,9 @@ class SceneDirector{
  }
 
  toggleNotes(){
+  if(!notesAllowed)return;
   this.notes=!this.notes;
+  prefs.write('notes',this.notes);
   $("notes").classList.toggle("visible",this.notes);
   this.updateControls();
   this.wake();
@@ -3932,6 +4062,7 @@ class SceneDirector{
  toggleSound(){
   if(!this.started)this.start();
   audio.toggle(this.index);
+  prefs.write('muted',audio.muted);
   this.updateControls();
   this.toast(audio.muted?"Sound off":"Sound on");
   this.wake();
@@ -3939,7 +4070,7 @@ class SceneDirector{
 
  updateControls(){
   $("auto").classList.toggle("on",this.auto);
-  $("noteButton").classList.toggle("on",this.notes);
+  if(notesAllowed)$("noteButton").classList.toggle("on",this.notes);
   $("sound").classList.toggle("on",audio.muted);
   $("auto").innerHTML=this.auto?
    '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':
@@ -4016,8 +4147,9 @@ class SceneDirector{
   const viewKey=W+'x'+H+'@'+ratio;
   if(!this.started&&this.lastView===viewKey)return;
   this.lastView=viewKey;
-  pointer.x=mix(pointer.x,pointer.tx,1-Math.exp(-3.8*dt));
-  pointer.y=mix(pointer.y,pointer.ty,1-Math.exp(-3.8*dt));
+  const amplitude=motionScale();
+  pointer.x=mix(pointer.x,pointer.tx*amplitude,1-Math.exp(-3.8*dt));
+  pointer.y=mix(pointer.y,pointer.ty*amplitude,1-Math.exp(-3.8*dt));
   if(this.started)this.time=this.index===8?(now-this.callbackTime)/1000:this.time+dt;
   const s=this.current;
   filmGate(s.cam);
@@ -4059,7 +4191,29 @@ try{
  director=new SceneDirector();
  director.render();
  document.body.classList.add('ready');
-}catch(error){console.warn('Presentation initialization',error);fail();return}
+}catch(error){console.warn('Presentation initialization',error);deckGuard.stop();return}
+
+function followAddress(){
+ if(limited)return;
+ const act=readAct();
+ syncAct(act,'replace');
+ if(act===director.index)return;
+ director.auto=false;
+ director.enter(act,false,'none');
+ director.updateControls();
+ director.render();
+}
+window.addEventListener('popstate',followAddress);
+window.addEventListener('hashchange',followAddress);
+
+function motionChanged(){
+ if(limited||!motionQuery.matches)return;
+ director.auto=false;
+ if(!audio.muted&&prefs.read('muted',true))audio.toggle(director.index);
+ director.updateControls();
+}
+if(motionQuery.addEventListener)motionQuery.addEventListener('change',motionChanged);
+else if(motionQuery.addListener)motionQuery.addListener(motionChanged);
 
 async function fullscreen(){
  try{
@@ -4091,6 +4245,7 @@ const actions={
  full:fullscreen
 };
 
+if(!notesAllowed)delete actions.noteButton;
 for(const [id,action] of Object.entries(actions)){
  $(id).addEventListener("click",e=>{
   e.stopPropagation();action();$(id).blur();
@@ -4103,6 +4258,7 @@ $("controls").addEventListener("pointerleave",()=>director.wake());
 let down=null;
 
 stage.addEventListener("pointerdown",e=>{
+ if(!e.isPrimary){down=null;return}
  if(!director.started||e.button!==0)return;
  down={x:e.clientX,y:e.clientY,t:performance.now()};
 });
@@ -4135,7 +4291,7 @@ document.addEventListener("mouseleave",()=>{
 let wheelLock=0,wheelAccumulator=0,lastWheel=0;
 
 addEventListener("wheel",e=>{
- if(limited||!director.started||e.ctrlKey||$("notes").contains(e.target))return;
+ if(limited||!director.started||e.ctrlKey||(notesAllowed&&$("notes").contains(e.target)))return;
  e.preventDefault();
  const now=performance.now();
  if(now-wheelLock<950)return;
@@ -4170,6 +4326,7 @@ addEventListener("keydown",e=>{
    director.start();return;
   }
   if(k==="m"){director.toggleSound();return}
+  if(k==="n"){director.toggleNotes();return}
   return;
  }
  switch(k){
@@ -4210,9 +4367,11 @@ renderer.domElement.addEventListener("webglcontextlost",e=>{
 });
 
 renderer.domElement.addEventListener("webglcontextrestored",()=>{
+ if(deckGuard.fatal)return;
  try{
   pipeline=new FilmPipeline();
-  director.enter(0,false);director.auto=false;director.updateControls();director.render();
+  director.auto=false;director.enter(readAct(),false,'replace');
+  director.updateControls();director.render();
   limited=false;
   document.body.classList.remove('limited');
   document.body.classList.add('ready');
