@@ -1,0 +1,89 @@
+/* =========================================================
+   refine.css —— 首页准星 + 字形 + 手机端精修（2026-12-13）
+   在 style.css 之后加载，只做覆盖，删掉本文件即可还原
+   ========================================================= */
+
+/* ---------- 1. 名字：去掉银色渐变，改成实色；被锁定的字母变成品牌绿 ---------- */
+.hero-char{
+  background:none;
+  -webkit-background-clip:border-box;background-clip:border-box;
+  color:var(--ink);
+  transition:transform 1.2s var(--ease),opacity .8s var(--ease),color .35s ease;
+}
+body.hero-settled .hero-char{transition:transform .5s cubic-bezier(.2,.6,.3,1),opacity .8s,color .35s ease}
+.hero-char.is-locked{color:var(--accent)}
+.hero-name{position:relative;z-index:2}
+
+/* ---------- 2. 追踪准星图层 ---------- */
+.rt{
+  position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;
+  opacity:0;transition:opacity .8s ease;
+  --rt:var(--accent);
+}
+.rt.is-on{opacity:1}
+.rt.is-track{--rt:var(--accent-2)}
+
+/* 两根云台轴线：横贯首屏，极淡 */
+.rt-ax{position:absolute;top:0;left:0;display:block;will-change:transform}
+.rt-ax--h{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(212,255,90,.16) 18%,rgba(212,255,90,.16) 82%,transparent)}
+.rt-ax--v{height:100%;width:1px;background:linear-gradient(180deg,transparent,rgba(212,255,90,.12) 20%,rgba(212,255,90,.12) 80%,transparent)}
+.rt.is-track .rt-ax--h{background:linear-gradient(90deg,transparent,rgba(94,230,255,.16) 18%,rgba(94,230,255,.16) 82%,transparent)}
+.rt.is-track .rt-ax--v{background:linear-gradient(180deg,transparent,rgba(94,230,255,.12) 20%,rgba(94,230,255,.12) 80%,transparent)}
+
+.rt-box{position:absolute;top:0;left:0;will-change:transform,width,height}
+.rt-c{position:absolute;width:14px;height:14px;border:0 solid var(--rt);transition:border-color .3s}
+.rt-c--tl{top:0;left:0;border-top-width:2px;border-left-width:2px}
+.rt-c--tr{top:0;right:0;border-top-width:2px;border-right-width:2px}
+.rt-c--bl{bottom:0;left:0;border-bottom-width:2px;border-left-width:2px}
+.rt-c--br{bottom:0;right:0;border-bottom-width:2px;border-right-width:2px}
+.rt-pip{
+  position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;
+  border-radius:50%;background:var(--rt);opacity:.0;transition:opacity .3s;
+}
+.rt.is-track .rt-pip{opacity:.9}
+.rt.is-settled:not(.is-track) .rt-c{animation:rt-lock .5s ease-out 1}
+@keyframes rt-lock{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+
+.rt-tag{
+  position:absolute;left:0;bottom:100%;margin-bottom:8px;
+  display:flex;gap:8px;align-items:baseline;white-space:nowrap;
+  font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;color:var(--ink-2);
+}
+.rt-mode{color:var(--rt);font-weight:500}
+.rt-id{color:var(--ink)}
+.rt.is-track .rt-id{display:none}
+.rt-err{color:var(--ink-3);min-width:9.5ch}
+
+/* ---------- 3. 首屏节奏：主按钮光晕收一点，绿色只留给“重点” ---------- */
+.btn--primary{box-shadow:0 10px 30px -20px rgba(212,255,90,.55)}
+.btn--primary:hover{box-shadow:0 14px 36px -14px rgba(212,255,90,.6)}
+
+/* ---------- 4. About 滚动渐显：未点亮的文字也要能读 ---------- */
+.reveal-text .w{opacity:.34}
+.reveal-text--dim .w{opacity:.5}
+
+/* ---------- 5. 手机端 ---------- */
+@media (max-width:760px){
+  /* 时间不再折成两行 */
+  .hero-meta{gap:8px;letter-spacing:.12em}
+  .hero-meta>span{white-space:nowrap}
+  .hero-top{align-items:center}
+}
+@media (max-width:480px){
+  /* 名字撑满宽度，减少中间的空白 */
+  .hero-char--latin{font-size:clamp(60px,23.5vw,128px)}
+  .hero-char{font-size:clamp(96px,30vw,150px)}
+  /* 状态短语在窄屏放不下，只保留时间 */
+  .hero-phase{display:none}
+  .rt-tag{font-size:10px;gap:6px}
+}
+@media (max-width:767px){
+  /* 给底部浮动导航 dock 留出空间，避免挡住按钮和正文 */
+  .hero{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  /* 手机上没有滚动视差那么长的距离，直接给足对比度 */
+  .reveal-text .w{opacity:.55}
+  .reveal-text--dim .w{opacity:.7}
+}
+
+@media print{.rt{display:none!important}}
