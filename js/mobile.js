@@ -33,12 +33,13 @@
   }, { passive: true });
 
   /* ---------------- Bottom Sheet 通用：拖拽条 + 下滑关闭 ---------------- */
-  function bindSheet(root, panel, onClose) {
+  function bindSheet(root, panel, onClose, handle) {
     if (!root || !panel) return;
-    var startY = 0, curY = 0, dragging = false;
+    var startY = 0, curY = 0, dragging = false, startedAt;
 
     function onStart(e) {
-      if (e.target.closest('.cmd-list, .cmd-input')) return;
+      if (e.touches.length !== 1 || panel.scrollTop > 0 || e.target.closest('.cmd-list, .cmd-input, #tuneDone')) return;
+      startedAt = performance.now();
       var tp = e.touches ? e.touches[0] : e;
       startY = tp.clientY; curY = startY; dragging = true;
       panel.style.transition = 'none';
@@ -47,21 +48,26 @@
       if (!dragging) return;
       var tp = e.touches ? e.touches[0] : e;
       curY = tp.clientY;
+      if (curY < startY && panel.scrollHeight > panel.clientHeight) {
+        dragging = false;
+        panel.style.transition = panel.style.transform = '';
+        return;
+      }
       var d = Math.max(0, curY - startY);
       panel.style.transform = 'translate3d(0,' + d + 'px,0)';
       if (e.cancelable) e.preventDefault();   // 阻止页面跟随滚动
     }
-    function onEnd() {
+    function onEnd(e) {
       if (!dragging) return;
       dragging = false;
       panel.style.transition = '';
       var d = curY - startY;
       // 下拉超过 80px 或快速下滑 → 关闭
-      if (d > 80 || (d > 30 && (curY - startY) > 0)) { panel.style.transform = ''; onClose(); }
-      else panel.style.transform = '';
+      panel.style.transform = '';
+      if (e.type !== 'touchcancel' && (d > 80 || (d > 30 && performance.now() - startedAt < 220))) onClose();
     }
 
-    panel.addEventListener('touchstart', onStart, { passive: true });
+    (handle || panel).addEventListener('touchstart', onStart, { passive: true });
     panel.addEventListener('touchmove', onMove, { passive: false });
     panel.addEventListener('touchend', onEnd);
     panel.addEventListener('touchcancel', onEnd);
@@ -312,17 +318,86 @@
   /* 同一个模拟器在卡片和全屏之间移动，保留轨迹、参数和挑战进度。 */
   var advanced = $('#simAdvanced');
   var expand = $('#simExpand');
-  var panelAnimation;
+  // 抽屉是同一组原有按钮的视图。复用点击处理和选中状态，不另存一份 PID 参数。
+  var drawer = $('#tuneDrawer');
+  var options = $('.tune-options', drawer);
+  var tuning = [];
+  var sheetMedia = matchMedia('(max-width:767px), (pointer:coarse) and (max-height:540px)');
+  var closing = false;
+  function syncTuning() {
+    tuning.forEach(function (pair) {
+      var on = pair.source.getAttribute('aria-pressed') === 'true';
+      pair.view.classList.toggle('is-on', on);
+      pair.view.setAttribute('aria-pressed', String(on));
+    });
+  }
+  $$('.tracking-controls .tracking-seg', consoleEl).forEach(function (group) {
+    var label = document.createElement('p');
+    label.dataset.i18n = group.dataset.i18nAriaLabel;
+    label.textContent = t(label.dataset.i18n);
+    label.id = 'tuneLabel' + options.childElementCount;
+    var row = document.createElement('div');
+    row.className = 'tune-row';
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-labelledby', label.id);
+    $$('button:not(#challengeStart)', group).forEach(function (source) {
+      var view = document.createElement('button');
+      view.type = 'button';
+      view.dataset.i18n = source.dataset.i18n;
+      view.textContent = t(source.dataset.i18n);
+      view.addEventListener('click', function () { source.click(); syncTuning(); });
+      row.appendChild(view);
+      tuning.push({ source: source, view: view });
+    });
+    options.append(label, row);
+  });
+
+  function dismissTuning() {
+    if (!drawer.open || closing) return;
+    if (reduce || !drawer.animate) { drawer.close(); return; }
+    closing = true;
+    var side = matchMedia('(orientation:landscape) and (max-height:540px)').matches;
+    var out = drawer.animate([{ transform:'none' }, { transform:side ? 'translateX(-105%)' : 'translateY(105%)' }],
+      { duration:210, easing:'cubic-bezier(.4,0,.8,.3)' });
+    out.onfinish = function () { drawer.close(); };
+  }
   advanced.addEventListener('click', function () {
-    var controls = $('.tracking-controls', consoleEl);
-    var height = controls.offsetHeight;
-    var open = consoleEl.classList.toggle('is-advanced');
-    if (!reduce && controls.animate) {
-      if (panelAnimation) panelAnimation.cancel();
-      panelAnimation = controls.animate([{ height: height + 'px' }, { height: controls.offsetHeight + 'px' }],
-        { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    if (challenging()) return;
+    if (!drawer.showModal) {
+      advanced.setAttribute('aria-expanded', String(consoleEl.classList.toggle('is-advanced')));
+      return;
     }
-    advanced.setAttribute('aria-expanded', String(open));
+    syncTuning();
+    drawer.showModal();
+    drawer.scrollTop = 0;
+    document.documentElement.classList.add('tune-open');
+    advanced.setAttribute('aria-expanded', 'true');
+    buzz(8);
+  });
+  drawer.addEventListener('click', function (e) {
+    if (e.target === drawer) dismissTuning();
+  });
+  drawer.addEventListener('cancel', function (e) {
+    if (e.cancelable) { e.preventDefault(); dismissTuning(); }
+  });
+  drawer.addEventListener('close', function () {
+    closing = false;
+    document.documentElement.classList.remove('tune-open');
+    advanced.setAttribute('aria-expanded', 'false');
+    advanced.focus({ preventScroll: true });
+  });
+  $('#tuneDone').addEventListener('click', dismissTuning);
+  bindSheet(drawer, $('.tune-sheet', drawer), dismissTuning, $('.tune-header', drawer));
+  if (sheetMedia.addEventListener) sheetMedia.addEventListener('change', function () {
+    if (!sheetMedia.matches && drawer.open) drawer.close();
+  });
+
+  // 只有手动追上目标才提供一次轻触反馈，巡航和挑战保持安静。
+  var lastCatch = 0;
+  pad.addEventListener('animationstart', function (e) {
+    if (e.animationName !== 'axis-catch' || window.HS_TRACK.mode !== 'manual' ||
+        !matchMedia('(pointer:coarse)').matches || performance.now() - lastCatch < 1000) return;
+    lastCatch = performance.now();
     buzz(8);
   });
 
@@ -335,10 +410,11 @@
   if (dialog.showModal) {
     var quickPlay = $('#quickPlay');
     var spacer = document.createElement('div');
-    var opener;
+    var opener, openingWidth;
     quickPlay.hidden = false;
     function openConsole(button) {
       opener = button;
+      openingWidth = innerWidth;
       spacer.style.height = consoleEl.offsetHeight + 'px';
       consoleEl.replaceWith(spacer);
       dialog.appendChild(consoleEl);
@@ -373,6 +449,13 @@
       labelExpand(false);
       updateTip();
       opener.focus({ preventScroll: true });
+      // 旋转屏幕后正文重新排版，避免收回到另一章节。
+      if (innerWidth !== openingWidth) {
+        var rect = opener.getBoundingClientRect();
+        if (rect.top < 60 || rect.bottom > innerHeight - 72) {
+          opener.scrollIntoView({ block:'center', behavior:'instant' });
+        }
+      }
     }
     function closeConsole() {
       transitionConsole(function () {
@@ -419,6 +502,7 @@
   var lastScroll = window.scrollY || 0;
   var vel = 0;
   var shift = 0;
+  var settleTimer;
 
   function parallaxTick(y) {
     if (reduce || !bg) return;
@@ -429,6 +513,11 @@
     // 限制幅度，避免背景跳动
     shift = Math.max(-46, Math.min(46, shift));
     bg.style.transform = 'translate3d(0,' + (-shift) + 'px,0) scale(1.06)';
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(function () {
+      vel = shift = 0;
+      bg.style.transform = 'translate3d(0,0,0) scale(1.06)';
+    }, 120);
   }
   if (reduce && bg) bg.style.transform = '';
 })();

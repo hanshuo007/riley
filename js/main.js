@@ -317,8 +317,18 @@
     if (dock) {
       dock.style.setProperty('--page-progress', p);
       dock.classList.toggle('at-top', sy < 48);
-      $('#dockNo').textContent = '0' + sections.indexOf(current);
-      $('#dockLabel').textContent = t('dock.sec.' + current);
+      var label = t('dock.sec.' + current);
+      if (dock.dataset.section !== current || $('#dockLabel').textContent !== label) {
+        dock.dataset.section = current;
+        $('#dockNo').textContent = '0' + sections.indexOf(current);
+        $('#dockLabel').textContent = label;
+        if (!reduce && dock.offsetWidth && dock.animate) {
+          [$('#dockNo'), $('#dockLabel')].forEach(function (el) {
+            el.animate([{ translate:'0 7px', opacity:0 }, { translate:'0 0', opacity:1 }],
+              { duration:330, easing:'cubic-bezier(.2,.8,.2,1)' });
+          });
+        }
+      }
       $$('[data-dock-link]').forEach(function (link) {
         link.classList.toggle('is-active', link.dataset.dockLink === current);
       });
@@ -385,7 +395,7 @@
         pts.push({
           x: Math.random() * W, y: Math.random() * H,
           vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.22,
-          r: Math.random() * 1.3 + 0.5
+          ox: 0, oy: 0, r: Math.random() * 1.3 + 0.5
         });
       }
     }
@@ -398,7 +408,11 @@
     function follow(e) { fx = e.clientX; fy = e.clientY; }
     function release() { fx = fy = -9999; }
     window.addEventListener('pointermove', follow, { passive: true });
-    window.addEventListener('touchmove', function (e) { follow(e.touches[0]); }, { passive: true });
+    function touchField(e) {
+      if (e.touches.length === 1) follow(e.touches[0]);
+    }
+    window.addEventListener('touchstart', touchField, { passive: true });
+    window.addEventListener('touchmove', touchField, { passive: true });
     window.addEventListener('touchend', release, { passive: true });
     window.addEventListener('touchcancel', release, { passive: true });
     window.addEventListener('mouseleave', function () { fx = -9999; fy = -9999; });
@@ -409,6 +423,15 @@
       var pulse = pulseUntil > now ? clamp((pulseUntil - now) / 1500, 0, 1) : 0;
       var reach = 190 + pulse * 170;
       var link = 13000 * (1 + pulse * 1.2);
+      // 指尖推开附近粒子。松手后偏移衰减，粒子回到自己的原始运动路径。
+      var ease = 1 - Math.exp(-speed * .16);
+      pts.forEach(function (dot) {
+        var x = dot.x - fx, y = dot.y - fy;
+        var d = Math.hypot(x, y);
+        var push = !isFine && !reduce && d < 135 ? 32 * (1 - d / 135) ** 2 / Math.max(1, d) : 0;
+        dot.ox += (x * push - dot.ox) * ease;
+        dot.oy += (y * push - dot.oy) * ease;
+      });
       ctx.clearRect(0, 0, W, H);
       for (var i = 0; i < pts.length; i++) {
         var p = pts[i];
@@ -416,19 +439,20 @@
         if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
         if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
 
-        var dx = fx - p.x, dy = fy - p.y;
+        var px = p.x + p.ox, py = p.y + p.oy;
+        var dx = fx - px, dy = fy - py;
         var dist2 = dx * dx + dy * dy;
         var near = dist2 < reach * reach;
 
         ctx.beginPath();
-        ctx.arc(p.x, p.y, near ? p.r + 1 + pulse : p.r, 0, Math.PI * 2);
+        ctx.arc(px, py, near ? p.r + 1 + pulse : p.r, 0, Math.PI * 2);
         ctx.fillStyle = near ? 'rgba(212,255,90,.85)' : 'rgba(255,255,255,.2)';
         ctx.fill();
 
         // 与鼠标连线
         if (near) {
           ctx.beginPath();
-          ctx.moveTo(p.x, p.y); ctx.lineTo(fx, fy);
+          ctx.moveTo(px, py); ctx.lineTo(fx, fy);
           ctx.strokeStyle = 'rgba(212,255,90,' + (Math.min(0.6, 0.16 * (1 - Math.sqrt(dist2) / reach) * (1 + pulse * 1.6))) + ')';
           ctx.lineWidth = 1;
           ctx.stroke();
@@ -436,11 +460,12 @@
         // 点与点连线
         for (var j = i + 1; j < pts.length; j++) {
           var q = pts[j];
-          var ex = p.x - q.x, ey = p.y - q.y;
+          var qx = q.x + q.ox, qy = q.y + q.oy;
+          var ex = px - qx, ey = py - qy;
           var d2 = ex * ex + ey * ey;
           if (d2 < link) {
             ctx.beginPath();
-            ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
+            ctx.moveTo(px, py); ctx.lineTo(qx, qy);
             ctx.strokeStyle = 'rgba(255,255,255,' + (0.06 * (1 - d2 / link) * (1 + pulse)) + ')';
             ctx.lineWidth = 1;
             ctx.stroke();
