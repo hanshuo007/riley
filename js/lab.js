@@ -288,37 +288,10 @@
     });
   });
 
-  /* =======================================================
-     12. Promo reel 媒体弹窗（可配置视频地址）
-     ======================================================= */
-  var reelModal = $('#reelModal');
-  var reelVideo = $('#reelVideo'), reelEmpty = $('#reelEmpty');
-  var REEL_SRC = '';   // 填入 MP4 地址即可启用，如 'https://.../reel.mp4'
-  function openReel() {
-    if (REEL_SRC && reelVideo) {
-      reelVideo.src = REEL_SRC;
-      reelVideo.hidden = false;
-      if (reelEmpty) reelEmpty.hidden = true;
-    } else {
-      if (reelVideo) reelVideo.hidden = true;
-      if (reelEmpty) reelEmpty.hidden = false;
-      showToast(t('toast.reelSoon'));
-    }
-    openModal(reelModal);
-  }
-  function closeReel() {
-    if (reelVideo) { try { reelVideo.pause(); } catch (e) { /* ignore */ } }
-    closeModal(reelModal);
-  }
-  window.HS_REEL = openReel;
-  var reelClose = $('#reelClose'), reelBackdrop = $('#reelBackdrop');
-  if (reelClose) reelClose.addEventListener('click', closeReel);
-  if (reelBackdrop) reelBackdrop.addEventListener('click', closeReel);
-
   /* ESC 关闭所有弹窗 */
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    [notesModal, wechatModal, reelModal].forEach(function (m) {
+    [notesModal, wechatModal].forEach(function (m) {
       if (m && m.classList.contains('is-open')) closeModal(m);
     });
   });

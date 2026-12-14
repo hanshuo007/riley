@@ -64,6 +64,7 @@
   function readout() {
     you.textContent = t('you') + ' ' + px(game.human);
     pid.textContent = 'PID ' + px(game.auto);
+    status.style.setProperty('--time-left', 1 - Math.max(0, game.time) / duration);
     clock.textContent = ((duration - Math.max(0, game.time)) / 1000).toFixed(1) + 's';
   }
   function summary() {
@@ -161,7 +162,7 @@
     count.hidden = false;
     pad.focus({ preventScroll: true });
     var box = pad.getBoundingClientRect();
-    if (box.bottom > innerHeight - 80 || box.top < 70) {
+    if (!panel.closest('dialog') && (box.bottom > innerHeight - 80 || box.top < 70)) {
       pad.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'instant' : 'smooth' });
     }
     resume();

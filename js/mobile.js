@@ -29,44 +29,13 @@
     } catch (e) { /* 不支持就算了 */ }
   }
 
-  /* ---------------- 底部胶囊：章节指示 ---------------- */
-  var SECTIONS = ['top', 'about', 'work', 'projects', 'skills', 'contact'];
-  var dock = $('#dock');
-  var dockNo = $('#dockNo');
-  var dockLabel = $('#dockLabel');
+  // 章节顺序和胶囊进度由 main.js 与桌面导航同步更新。
   var dockIndex = $('#dockIndex');
-
-  function currentSection() {
-    var current = 'top';
-    for (var i = 0; i < SECTIONS.length; i++) {
-      var el = document.getElementById(SECTIONS[i]);
-      if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.42) current = SECTIONS[i];
-    }
-    return current;
-  }
-
-  function syncDock() {
-    var cur = currentSection();
-    var idx = SECTIONS.indexOf(cur);
-    if (dockNo) dockNo.textContent = String(idx).padStart(2, '0');
-    if (dockLabel) dockLabel.textContent = t('dock.sec.' + cur);
-    $$('[data-dock-link]').forEach(function (a) {
-      a.classList.toggle('is-active', a.getAttribute('data-dock-link') === cur);
-    });
-  }
-
-  // 显隐由 dock-autohide.js 统一处理，避免两处滚动监听互相覆盖。
-  function onScrollDock() {
-    var y = window.scrollY || 0;
-    syncDock();
-    parallaxTick(y);
-  }
-
   var scrollTicking = false;
   window.addEventListener('scroll', function () {
     if (scrollTicking) return;
     scrollTicking = true;
-    requestAnimationFrame(function () { scrollTicking = false; onScrollDock(); });
+    requestAnimationFrame(function () { scrollTicking = false; parallaxTick(window.scrollY || 0); });
   }, { passive: true });
 
   /* ---------------- Bottom Sheet 通用：拖拽条 + 下滑关闭 ---------------- */
@@ -114,7 +83,6 @@
     sheet.classList.add('is-open');
     sheet.setAttribute('aria-hidden', 'false');
     if (dockIndex) dockIndex.setAttribute('aria-expanded', 'true');
-    syncDock();
     buzz(10);
   }
   function closeSheet() {
@@ -204,7 +172,6 @@
   });
 
   window.addEventListener('hs:langchange', function () {
-    syncDock();
     var lockBtn = $('#trackingLock');
     if (lockBtn) {
       var on = lockBtn.getAttribute('aria-pressed') === 'true';
@@ -325,16 +292,71 @@
     }, { passive: false });
     pad.addEventListener('touchend', function () { drag = false; });
 
-    // 未锁定时点击画布 → 自动锁定并放置 Target（符合"点击画布即可拖动"）
-    pad.addEventListener('click', function (e) {
-      if (challenging() || locked) return;
-      // 只有真实指针点击才锁定，键盘触发不处理
-      if (!e.detail) return;
-      setLocked(true);
-      buzz(10);
-    });
-
+    // 轻点由 tracking.js 定位目标；仅显式锁定后才接管纵向手势。
+    pad.addEventListener('touchcancel', function () { drag = false; });
     setLocked(false);
+  }
+
+  /* 同一个模拟器在卡片和全屏之间移动，保留轨迹、参数和挑战进度。 */
+  var advanced = $('#simAdvanced');
+  var expand = $('#simExpand');
+  var dialog = $('#simDialog');
+  var panelAnimation;
+  advanced.addEventListener('click', function () {
+    var controls = $('.tracking-controls', consoleEl);
+    var height = controls.offsetHeight;
+    var open = consoleEl.classList.toggle('is-advanced');
+    if (!reduce && controls.animate) {
+      if (panelAnimation) panelAnimation.cancel();
+      panelAnimation = controls.animate([{ height: height + 'px' }, { height: controls.offsetHeight + 'px' }],
+        { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    }
+    advanced.setAttribute('aria-expanded', String(open));
+    buzz(8);
+  });
+
+  function labelExpand(full) {
+    var key = full ? 'sim.close' : 'sim.expand';
+    var label = $('span', expand);
+    label.dataset.i18n = key;
+    label.textContent = t(key);
+  }
+  if (dialog.showModal) {
+    var quickPlay = $('#quickPlay');
+    var spacer = document.createElement('div');
+    var opener;
+    quickPlay.hidden = false;
+    function openConsole(button) {
+      opener = button;
+      spacer.style.height = consoleEl.offsetHeight + 'px';
+      consoleEl.replaceWith(spacer);
+      dialog.appendChild(consoleEl);
+      labelExpand(true);
+      document.documentElement.classList.add('sim-open');
+      dialog.showModal();
+      dialog.scrollTop = 0;
+      expand.focus({ preventScroll: true });
+    }
+    quickPlay.addEventListener('click', function () {
+      openConsole(quickPlay);
+      if (!challenging()) window.HS_TRACK.play();
+    });
+    $('#challengeExit').addEventListener('click', function () {
+      if (dialog.open && opener === quickPlay) dialog.close();
+    });
+    expand.addEventListener('click', function () {
+      if (dialog.open) dialog.close();
+      else openConsole(expand);
+    });
+    dialog.addEventListener('close', function () {
+      if (opener === quickPlay && challenging()) window.HS_TRACK.setMode('manual');
+      spacer.replaceWith(consoleEl);
+      document.documentElement.classList.remove('sim-open');
+      labelExpand(false);
+      opener.focus({ preventScroll: true });
+    });
+  } else {
+    expand.hidden = true;
   }
 
   /* ---------------- 关键动作轻震动 ---------------- */
@@ -366,11 +388,8 @@
   }
   if (reduce && bg) bg.style.transform = '';
 
-  syncDock();
-
   /* ---------------- 启动 ---------------- */
   function boot() {
-    syncDock();
     if (!challenging()) setLocked(false);
   }
 
