@@ -207,6 +207,7 @@
     var lockBtn = $('#trackingLock');
     if (lockBtn) {
       var on = lockBtn.getAttribute('aria-pressed') === 'true';
+      lockBtn.setAttribute('aria-label', t(on ? 'sim.unlock' : 'sim.lock'));
       var span = lockBtn.querySelector('span');
       if (span) span.textContent = t(on ? 'sim.unlock' : 'sim.lock');
     }
@@ -279,12 +280,16 @@
     locked = !!on;
     if (lockBtn) {
       lockBtn.setAttribute('aria-pressed', locked ? 'true' : 'false');
+      lockBtn.setAttribute('aria-label', t(locked ? 'sim.unlock' : 'sim.lock'));
       var span = lockBtn.querySelector('span');
       if (span) span.textContent = t(locked ? 'sim.unlock' : 'sim.lock');
     }
     if (consoleEl) consoleEl.classList.toggle('is-locked', locked);
     if (pad) pad.style.touchAction = locked ? 'none' : 'pan-y';
   }
+
+  if (window.HS_TRACK) window.HS_TRACK.setLocked = setLocked;
+  function challenging() { return window.HS_TRACK && window.HS_TRACK.mode === 'challenge'; }
 
   if (lockBtn && pad) {
     lockBtn.addEventListener('click', function (e) {
@@ -306,14 +311,14 @@
       }
     }
     pad.addEventListener('touchstart', function (e) {
-      if (!locked) return;               // 未锁定：放行，让页面正常滚动
+      if (challenging() || !locked) return;               // 未锁定：放行，让页面正常滚动
       drag = true;
       if (window.HS_TRACK) window.HS_TRACK.setMode('manual');
       place(e.touches[0]);
       if (e.cancelable) e.preventDefault();
     }, { passive: false });
     pad.addEventListener('touchmove', function (e) {
-      if (!locked || !drag) return;
+      if (challenging() || !locked || !drag) return;
       place(e.touches[0]);
       if (e.cancelable) e.preventDefault();
     }, { passive: false });
@@ -321,7 +326,7 @@
 
     // 未锁定时点击画布 → 自动锁定并放置 Target（符合"点击画布即可拖动"）
     pad.addEventListener('click', function (e) {
-      if (locked) return;
+      if (challenging() || locked) return;
       // 只有真实指针点击才锁定，键盘触发不处理
       if (!e.detail) return;
       setLocked(true);
@@ -365,7 +370,7 @@
   /* ---------------- 启动 ---------------- */
   function boot() {
     syncDock();
-    setLocked(false);
+    if (!challenging()) setLocked(false);
   }
 
   // 手机端立即启动；桌面端不执行任何逻辑。

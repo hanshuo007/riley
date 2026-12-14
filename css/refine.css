@@ -248,3 +248,36 @@ html[data-daypart] .bg-aurora--2{color:var(--horizon);opacity:var(--glint)}
   .tag-toggle{display:none!important}
   .proj .tags span[hidden]{display:inline-block!important}
 }
+
+/* 05 · 人与 PID 追踪挑战 */
+.tracking-seg:first-child .tracking-btn:not(.is-on):not(#challengeStart){color:var(--ink-2)}
+#challengeStart:not(.is-on){color:var(--ink-3)}
+.tracking-seg:first-child .tracking-btn{letter-spacing:0}
+.tracking-controls button:disabled{cursor:default}
+.challenge-stage{position:relative}
+.tracking-grid .challenge-player{display:none;transform:translate(-50%,-50%);width:26px;height:26px;border:2px solid var(--accent-2)}
+.is-challenging .challenge-player{display:block}
+.is-challenging .tracking-readout{display:none}
+.is-challenging + #tracking-help{visibility:hidden}
+.is-challenging #tracking-pad{min-height:208px}
+.challenge-status,.challenge-result{font:12px/1.5 var(--f-mono);font-variant-numeric:tabular-nums}
+.challenge-status{padding:10px 12px;border-top:1px solid var(--line)}
+.challenge-status:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:3px 7px}
+#challengeYou{color:var(--accent-2)}
+#challengePid,#challengeGrade{color:var(--accent)}
+#challengeTime{margin-left:auto}
+#challengeCount,.challenge-result{position:absolute;inset:0;background:rgba(8,14,19,.92);text-align:center}
+#challengeCount:not([hidden]){display:grid;place-items:center;font:600 52px var(--f-mono);color:var(--accent);pointer-events:none;background:rgba(8,14,19,.76)}
+.challenge-result:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 10px;color:var(--ink)}
+#challengeGrade{font-size:22px}
+#challengeWin{color:var(--accent-2)}
+#challengeBest{color:var(--ink-2);margin-top:4px}
+.challenge-actions{display:flex;gap:10px}
+.challenge-actions button{padding:4px 18px;min-height:44px;border:1px solid var(--line-2);border-radius:99px;color:var(--ink);font:inherit}
+#challengeAgain{background:var(--accent);color:#0a0d12}
+@media (max-width:767px){
+  .tracking-seg:first-child{gap:2px}
+  .tracking-seg:first-child .tracking-btn{padding-inline:clamp(6px,calc(12vw - 36px),12px)}
+  .challenge-status{gap:4px;padding-inline:8px}
+  .challenge-result{font-size:12px}
+}

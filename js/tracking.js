@@ -68,6 +68,7 @@
     var err = Math.hypot(dx, dy);
     if (errorOut) errorOut.textContent = err.toFixed(1);
     if (scopeLine && rect.width) paintScope(err);
+    return err;
   }
 
   function paintScope(err) {
@@ -112,6 +113,7 @@
   }
 
   function setTarget(x, y) {
+    if (mode === 'challenge') return;
     assign(x, y);
     start();
   }
@@ -121,6 +123,51 @@
     integ.x = integ.y = 0;
     prevErr.x = target.x - tracker.x;
     prevErr.y = target.y - tracker.y;
+  }
+
+  // 自动演示和挑战共用控制器、坐标系与读数。
+  function gains() {
+    return { kp: 60, ki: 4, kd: damping === 'critical' ? 15.5 : 9 };
+  }
+
+  function advance(elapsed, reduce) {
+    var errX = target.x - tracker.x;
+    var errY = target.y - tracker.y;
+
+    if (reduce) {
+      // 减少动效：直接到位，不做过渡
+      tracker.x = target.x; tracker.y = target.y;
+      vel.x = vel.y = 0;
+    } else if (algo === 'pid') {
+      // PID 阻尼：加速度 = Kp·e + Ki·∫e − Kd·v
+      // 欠阻尼：低阻尼 → 明显超调与震荡；临界阻尼：阻尼更大 → 平稳收敛无超调
+      var dt = Math.min(elapsed, 50) / 1000;
+      var k = gains();
+      integ.x = clamp(integ.x + errX * dt, -20, 20);
+      integ.y = clamp(integ.y + errY * dt, -20, 20);
+      vel.x += (k.kp * errX + k.ki * integ.x - k.kd * vel.x) * dt;
+      vel.y += (k.kp * errY + k.ki * integ.y - k.kd * vel.y) * dt;
+      tracker.x += vel.x * dt;
+      tracker.y += vel.y * dt;
+    } else {
+      // 标准跟随：一阶指数滞后，无超调
+      var blend = 1 - Math.exp(-elapsed / 145);
+      tracker.x += errX * blend;
+      tracker.y += errY * blend;
+    }
+    prevErr.x = errX; prevErr.y = errY;
+
+    tracker.x = clamp(tracker.x, -4, 104);
+    tracker.y = clamp(tracker.y, -4, 104);
+  }
+
+  function renderFrame(rect) {
+    history.push({ x: tracker.x, y: tracker.y });
+    if (history.length > TRAIL_FRAMES) history.shift();
+
+    render();
+    paintTrail();
+    return paintError(rect);
   }
 
   function step(time) {
@@ -146,34 +193,7 @@
       }
     }
 
-    var errX = target.x - tracker.x;
-    var errY = target.y - tracker.y;
-
-    if (reduce) {
-      // 减少动效：直接到位，不做过渡
-      tracker.x = target.x; tracker.y = target.y;
-      vel.x = vel.y = 0;
-    } else if (algo === 'pid') {
-      // PID 阻尼：加速度 = Kp·e + Ki·∫e − Kd·v
-      // 欠阻尼：低阻尼 → 明显超调与震荡；临界阻尼：阻尼更大 → 平稳收敛无超调
-      var dt = Math.min(elapsed, 50) / 1000;
-      var KP = 60, KI = 4, KD = damping === 'critical' ? 15.5 : 9;
-      integ.x = clamp(integ.x + errX * dt, -20, 20);
-      integ.y = clamp(integ.y + errY * dt, -20, 20);
-      vel.x += (KP * errX + KI * integ.x - KD * vel.x) * dt;
-      vel.y += (KP * errY + KI * integ.y - KD * vel.y) * dt;
-      tracker.x += vel.x * dt;
-      tracker.y += vel.y * dt;
-    } else {
-      // 标准跟随：一阶指数滞后，无超调
-      var blend = 1 - Math.exp(-elapsed / 145);
-      tracker.x += errX * blend;
-      tracker.y += errY * blend;
-    }
-    prevErr.x = errX; prevErr.y = errY;
-
-    tracker.x = clamp(tracker.x, -4, 104);
-    tracker.y = clamp(tracker.y, -4, 104);
+    advance(elapsed, reduce);
 
     // 收敛阈值取 0.6%（约 3px）：肉眼已完全贴合，避免积分尾巴长时间拖尾
     var moving = Math.hypot(target.x - tracker.x, target.y - tracker.y) > 0.6;
@@ -183,12 +203,7 @@
       vel.x = vel.y = 0;
     }
 
-    history.push({ x: tracker.x, y: tracker.y });
-    if (history.length > TRAIL_FRAMES) history.shift();
-
-    render();
-    paintTrail();
-    paintError(rect);
+    renderFrame(rect);
 
     if (moving || autoMode) frame = requestAnimationFrame(step);
     else lastTime = 0;
@@ -198,7 +213,7 @@
   var visible = true;
   var pending = false;
   function start() {
-    if (frame) return;
+    if (frame || mode === 'challenge') return;
     if (!visible || document.hidden) { pending = true; return; }
     pending = false;
     lastTime = 0;
@@ -234,8 +249,43 @@
     });
   }
 
+  // 挑战期间由比赛时钟推进 PID，避免两个动画循环同时写入画布。
+  var leaveChallenge = null;
+  var previousAlgo;
+  function beginChallenge(onLeave) {
+    if (leaveChallenge) setMode('manual');
+    previousAlgo = algo;
+    leaveChallenge = onLeave;
+    cancelAnimationFrame(frame);
+    frame = lastTime = 0;
+    pending = false;
+    mode = 'challenge';
+    algo = 'pid';
+    markButtons(modeButtons, 'data-track-mode', mode);
+    markButtons(algoButtons, 'data-track-algo', algo);
+    history = [];
+    scope = [];
+    if (scopeLine) scopeLine.setAttribute('points', '');
+    tracker.x = tracker.y = 50;
+    assign(50, 50);
+    resetController();
+    renderFrame(plane.getBoundingClientRect());
+    return function (x, y, elapsed, rect) {
+      assign(x, y);
+      advance(elapsed, false);
+      return renderFrame(rect);
+    };
+  }
+
   function setMode(next) {
     if (next !== 'manual' && next !== 'fig8' && next !== 'step') return mode;
+    if (leaveChallenge) {
+      leaveChallenge();
+      leaveChallenge = null;
+      algo = previousAlgo;
+      markButtons(algoButtons, 'data-track-algo', algo);
+      resetController();
+    }
     mode = next;
     markButtons(modeButtons, 'data-track-mode', mode);
     if (mode === 'fig8') {
@@ -255,6 +305,7 @@
 
   function setAlgo(next) {
     if (next !== 'direct' && next !== 'pid') return algo;
+    if (leaveChallenge) setMode('manual');
     algo = next;
     markButtons(algoButtons, 'data-track-algo', algo);
     resetController();
@@ -291,6 +342,7 @@
   }
 
   pad.addEventListener('pointerdown', function (event) {
+    if (mode === 'challenge') return;
     ripple(event.clientX, event.clientY);
   });
 
@@ -300,6 +352,7 @@
   });
 
   pad.addEventListener('click', function (event) {
+    if (mode === 'challenge') return;
     // 任何点击都回到手动模式
     if (mode !== 'manual') setMode('manual');
     if (event.detail) placeAtPointer(event);
@@ -308,6 +361,7 @@
 
   var steps = { ArrowUp: [0, -5], ArrowDown: [0, 5], ArrowLeft: [-5, 0], ArrowRight: [5, 0] };
   pad.addEventListener('keydown', function (event) {
+    if (mode === 'challenge') return;
     var step = steps[event.key];
     if (!step) return;
     event.preventDefault();
@@ -324,6 +378,8 @@
   markButtons(dampButtons, 'data-track-damp', damping);
 
   window.HS_TRACK = {
+    beginChallenge: beginChallenge,
+    gains: gains,
     setMode: setMode,
     setAlgo: setAlgo,
     setDamping: setDamping,
