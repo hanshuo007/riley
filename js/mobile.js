@@ -75,6 +75,7 @@
     var startY = 0, curY = 0, dragging = false;
 
     function onStart(e) {
+      if (e.target.closest('.cmd-list, .cmd-input')) return;
       var tp = e.touches ? e.touches[0] : e;
       startY = tp.clientY; curY = startY; dragging = true;
       panel.style.transition = 'none';

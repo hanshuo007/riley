@@ -143,7 +143,7 @@ body.hero-settled .hero-char{transition:transform .5s cubic-bezier(.2,.6,.3,1),o
   .dock.is-hidden{transform:translate(-50%,140%);pointer-events:none}
   .dock:not(.is-compact) .dock-btn{padding-inline:10px;letter-spacing:.02em}
   .dock-label{max-width:11ch;overflow:hidden;text-overflow:ellipsis}
-  .nav-sub,.nav-lang,.menu-foot,.hero-meta,.rt-tag,.scroll-hint-text,
+  .nav-sub,.nav-lang,.menu-foot,.hero-meta,.hero-phase,.xhair-badge,.xhair-coord,.rt-tag,.scroll-hint-text,
   .portrait figcaption span,.info-row>span,.years-head,.years-seg span,.now-en,
   html[data-lang="en"] .now-list li span,.tags span,.proj-bar span,.proj-no,
   .tracking-btn,.tracking-lock,.tracking-readout,.tracking-scope-label,.skill-no,.mail-hint,
@@ -183,6 +183,9 @@ html[data-daypart="day"]{--accent-2:#5ee6ff;--sky:#5ee6ff;--horizon:#ccff75;--li
 html[data-daypart="dusk"]{--accent-2:#7fd8e8;--sky:#ca87fa;--horizon:#ff9857;--light:.24;--glint:.21}
 html[data-daypart="night"]{--accent-2:#62d3f6;--sky:#508bfa;--horizon:#48cbd1;--light:.2;--glint:.1}
 html[data-daypart="late"]{--accent-2:#4fb8cc;--sky:#5663b7;--horizon:#4fb8cc;--light:.115;--glint:.055}
+/* 辅助色可随光晕变化，原先使用青色的文字保持初始色。 */
+.hero-phase,.xhair-coord,.contact-big,.route:hover{--accent-2:#5ee6ff}
+.rt.is-track .rt-mode{color:#5ee6ff}
 html[data-daypart] .bg-aurora{
   background:radial-gradient(closest-side,currentColor,color-mix(in srgb,currentColor 36%,transparent) 45%,transparent);
 }
@@ -263,14 +266,14 @@ html[data-daypart] .bg-aurora--2{color:var(--horizon);opacity:var(--glint)}
 .challenge-status,.challenge-result{font:12px/1.5 var(--f-mono);font-variant-numeric:tabular-nums}
 .challenge-status{padding:10px 12px;border-top:1px solid var(--line)}
 .challenge-status:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:3px 7px}
-#challengeYou{color:var(--accent-2)}
+#challengeYou{color:#5ee6ff}
 #challengePid,#challengeGrade{color:var(--accent)}
 #challengeTime{margin-left:auto}
 #challengeCount,.challenge-result{position:absolute;inset:0;background:rgba(8,14,19,.92);text-align:center}
 #challengeCount:not([hidden]){display:grid;place-items:center;font:600 52px var(--f-mono);color:var(--accent);pointer-events:none;background:rgba(8,14,19,.76)}
 .challenge-result:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 10px;color:var(--ink)}
 #challengeGrade{font-size:22px}
-#challengeWin{color:var(--accent-2)}
+#challengeWin{color:#5ee6ff}
 #challengeBest{color:var(--ink-2);margin-top:4px}
 .challenge-actions{display:flex;gap:10px}
 .challenge-actions button{padding:4px 18px;min-height:44px;border:1px solid var(--line-2);border-radius:99px;color:var(--ink);font:inherit}
@@ -281,3 +284,13 @@ html[data-daypart] .bg-aurora--2{color:var(--horizon);opacity:var(--glint)}
   .challenge-status{gap:4px;padding-inline:8px}
   .challenge-result{font-size:12px}
 }
+
+/* 06 · 命令面板终端输出与临时代码雨 */
+.cmd-output{padding:10px;color:var(--ink);font:13px/1.65 var(--f-mono);overflow-wrap:anywhere;white-space:pre-wrap}
+.cmd-output div+div{margin-top:6px}
+.cmd-output div:last-child{color:var(--accent)}
+.cmd-matrix{position:fixed;inset:0;width:100%;height:100%;z-index:10001;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){
+  .contact-flash .section-title{animation:contact-ack .54s ease-out}
+}
+@keyframes contact-ack{0%,48%{color:var(--accent)}}

@@ -650,7 +650,7 @@
 
   function renderCmd(q) {
     var list = COMMANDS.filter(function (c) {
-      return !q || c.label.toLowerCase().indexOf(q.toLowerCase()) > -1 || c.sub.indexOf(q) > -1;
+      return !q || c.label.toLowerCase().indexOf(q.toLowerCase()) > -1 || c.sub.toLowerCase().indexOf(q.toLowerCase()) > -1;
     });
     items = list;
     sel = 0;
@@ -673,7 +673,10 @@
       li.querySelector('.ci-label').textContent = c.label;
       li.querySelector('.ci-sub').textContent = c.sub;
       li.addEventListener('click', function (e) { e.preventDefault(); runCmd(i); });
-      li.addEventListener('mouseenter', function () { setSel(i); });
+      // 面板滑入时经过静止指针的项目不应改变回车选项。
+      li.addEventListener('mousemove', function (event) {
+        if (sel !== i && (event.movementX || event.movementY)) setSel(i);
+      });
       cmdList.appendChild(li);
     });
   }
@@ -731,6 +734,7 @@
 
   // 全局键盘：Ctrl/Command+K 唤起与切换、Esc 关闭、上下方向键选择、Enter 执行、T 切换追踪准星
   document.addEventListener('keydown', function (e) {
+    if (e.isComposing || e.keyCode === 229) return;
     var k = (e.key || '').toLowerCase();
     if ((e.metaKey || e.ctrlKey) && k === 'k') {
       e.preventDefault();
