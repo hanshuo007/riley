@@ -291,7 +291,46 @@
   var railFill = $('#railFill');
   var tlFill = $('#timelineFill');
   var timeline = $('#timeline');
-  var sections = ['top', 'about', 'work', 'projects', 'skills', 'contact'];
+  // 调整真实的阅读顺序，保留项目 ID、深链接和已绑定的交互。
+  var phone = matchMedia('screen and (max-width:767px), screen and (pointer:coarse) and (max-height:540px)');
+  var sections;
+  function layoutSections() {
+    var mobile = phone.matches;
+    var before = mobile ? 'about' : 'skills';
+    $('#top').insertBefore($('#projects'), $('#' + before));
+    $('#projects').insertBefore($(mobile ? '#proj2' : '#proj1'), $(mobile ? '#proj1' : '#proj2'));
+    $$('#projects .proj-no').forEach(function (el, i) { el.textContent = 'PROJECT 0' + (i + 1); });
+    sections = ['top'].concat($$('#top > .section').map(function (el) { return el.id; }));
+    $$('.nav-links, .menu-links, .rail, #dockSheet .sheet-list').forEach(function (list) {
+      function item(id) {
+        var link = $('a[href="#' + id + '"]', list);
+        return link.closest('li') || link;
+      }
+      list.insertBefore(item('projects'), item(before));
+      sections.slice(1).forEach(function (id, i) {
+        $('i, span', item(id)).textContent = '0' + (i + 1);
+      });
+    });
+    sections.slice(1).forEach(function (id, i) {
+      $('#' + id + ' .section-index').textContent = '0' + (i + 1);
+    });
+    var cta = $('.hero-actions .btn--primary');
+    var label = $('span', cta);
+    var key = mobile ? 'hero.try' : 'hero.btnWork';
+    cta.setAttribute('href', mobile ? '#proj2' : '#projects');
+    label.setAttribute('data-i18n', key);
+    label.textContent = t(key);
+    $('.scroll-hint').setAttribute('href', mobile ? '#projects' : '#about');
+  }
+  layoutSections();
+  function onLayoutChange() {
+    layoutSections();
+    buildCommands();
+    if (isCmdOpen()) renderCmd(cmdInput.value.trim());
+    requestScroll();
+  }
+  if (phone.addEventListener) phone.addEventListener('change', onLayoutChange);
+  else phone.addListener(onLayoutChange);
   var railItems = $$('.rail-item');
   var navLinks = $$('.nav-links a');
 
@@ -311,6 +350,17 @@
     });
     railItems.forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('data-rail') === current); });
     navLinks.forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('href') === '#' + current); });
+
+    var dock = $('#dock');
+    if (dock) {
+      dock.style.setProperty('--page-progress', p);
+      dock.classList.toggle('at-top', sy < 48);
+      $('#dockNo').textContent = '0' + sections.indexOf(current);
+      $('#dockLabel').textContent = t('dock.sec.' + current);
+      $$('[data-dock-link]').forEach(function (link) {
+        link.classList.toggle('is-active', link.dataset.dockLink === current);
+      });
+    }
 
     // 时间线填充
     if (timeline && tlFill) {
@@ -590,12 +640,10 @@
   // 命令列表随语言重建
   var COMMANDS = [];
   function buildCommands() {
-    COMMANDS = [
-      { icon: '01', label: t('cmd.goAbout'), sub: t('nav.about'), act: function () { go('#about'); } },
-      { icon: '02', label: t('cmd.goWork'), sub: t('nav.work'), act: function () { go('#work'); } },
-      { icon: '03', label: t('cmd.goProjects'), sub: t('nav.projects'), act: function () { go('#projects'); } },
-      { icon: '04', label: t('cmd.goSkills'), sub: t('nav.skills'), act: function () { go('#skills'); } },
-      { icon: '05', label: t('cmd.goContact'), sub: t('nav.contact'), act: function () { go('#contact'); } },
+    COMMANDS = sections.slice(1).map(function (id, i) {
+      var title = id.charAt(0).toUpperCase() + id.slice(1);
+      return { icon: '0' + (i + 1), label: t('cmd.go' + title), sub: t('nav.' + id), act: function () { go('#' + id); } };
+    }).concat([
       { icon: ICO.cmd, label: t('cmd.copyMail'), sub: t('cmd.copyMailSub'), act: function () { if (copyBtn) copyBtn.click(); } },
       { icon: ICO.cmd, label: t('cmd.copyWechat'), sub: t('cmd.copyWechatSub'), act: function () { copyText('hs19856872203', function () { showToast(t('toast.copied') + 'hs19856872203'); }); } },
       { icon: ICO.out, label: t('cmd.openGithub'), sub: 'GitHub', act: function () { window.open('https://github.com/hanshuo007', '_blank', 'noopener'); } },
@@ -637,7 +685,7 @@
       { icon: ICO.out, label: t('cmd.reel'), sub: t('cmd.reelSub'), act: function () {
         if (window.HS_REEL) window.HS_REEL();
       } }
-    ];
+    ]);
   }
   buildCommands();
 

@@ -100,11 +100,12 @@ body.hero-settled .hero-char{transition:transform .5s cubic-bezier(.2,.6,.3,1),o
 }
 @media screen and (max-width:767px) {
   :root{--ink-3:rgba(238,241,246,.64)}
-  html{scroll-padding-bottom:84px}
+  /* 首次锚点跳转还要预留卡片上浮动画的 34px。 */
+  html{scroll-padding-top:122px;scroll-padding-bottom:84px}
   body{padding-bottom:0}
   main{padding-bottom:0}
   .hero{padding-top:clamp(100px,13svh,130px)}
-  .section{padding-block:clamp(36px,5vh,52px) clamp(24px,3.5vh,40px);scroll-margin-top:66px}
+  .section{padding-block:clamp(36px,5vh,52px) clamp(24px,3.5vh,40px);scroll-margin-top:32px}
   .section-head{padding-bottom:14px;margin-bottom:22px;gap:12px}
   .about{gap:18px}
   .about-lead,.about-side{gap:14px}
@@ -294,3 +295,173 @@ html[data-daypart] .bg-aurora--2{color:var(--horizon);opacity:var(--glint)}
   .contact-flash .section-title{animation:contact-ack .54s ease-out}
 }
 @keyframes contact-ack{0%,48%{color:var(--accent)}}
+
+/* 手机首屏 · 点亮名字 */
+#quickPlay,.hero-taps,.sim-tools,.sim-tip,.sim-play-tip{display:none}
+.rt-tag{transform:translateX(min(0px,calc(var(--tag-limit) - 100%)))}
+.tap-spark{
+  position:absolute;width:3px;height:3px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 7px var(--accent);animation:tap-orbit .85s var(--ease) both;
+}
+.tap-spark:nth-child(even){background:var(--accent-2);box-shadow:0 0 8px var(--accent-2)}
+@keyframes tap-orbit{
+  from{transform:rotate(var(--angle)) translateX(6px) scale(1.6)}
+  to{transform:rotate(var(--angle)) translateX(var(--reach)) scale(.5);opacity:0}
+}
+@media screen and (max-width:767px){
+  .hero{padding-top:clamp(86px,12svh,120px);gap:18px}
+  .hero-name{justify-content:center;margin:auto 0 0;padding-top:24px}
+  .hero-name--zh,.hero-name--en{flex-wrap:wrap;justify-content:center;row-gap:clamp(20px,3.5svh,38px)}
+  .hero-name--zh .hero-char{font-size:min(37vw,21svh,200px);line-height:1}
+  .hero-name--en .hero-char{font-size:min(27vw,18svh,160px)}
+  html[data-lang] .hero-latin{
+    flex:0 0 100%;align-items:center;justify-content:center;margin:0;padding:0;
+    gap:12px;letter-spacing:.14em;font-size:clamp(14px,4vw,19px);
+  }
+  .hero-identity{display:inline-flex;align-items:center;gap:12px;white-space:nowrap;letter-spacing:0}
+  .hero-identity::before{content:'';height:1em;width:1px;background:var(--line-2)}
+  .hero-taps{margin:0 auto auto}
+  .hero-char.is-lit{color:var(--accent-2);text-shadow:0 0 .23em rgba(94,230,255,.36)}
+  .hero-char.is-lit.is-locked{color:var(--accent);text-shadow:0 0 .25em rgba(212,255,90,.42)}
+  .tap-meter{display:flex;gap:4px}
+  .tap-meter i{height:5px;width:10px;border-radius:4px;background:var(--line-2);transition:background .3s,box-shadow .3s}
+  .tap-meter .is-lit{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  .hero-bottom{gap:16px;padding-top:16px}
+  .hero-role{text-wrap:pretty;line-height:1.6}
+  .hero-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .hero-actions .btn{justify-content:center;min-height:50px;padding:12px 6px;gap:6px;font-size:14px}
+  .hero-actions .btn--primary{box-shadow:0 6px 28px -9px rgba(212,255,90,.44)}
+  .hero-actions .btn--ghost{background:rgba(255,255,255,.04)}
+  .nav{padding-block:14px}
+  .nav.is-scrolled{padding-block:9px}
+  #langToggle{display:none}
+  #quickPlay:not([hidden]){
+    display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;
+    font:12px var(--f-mono);color:var(--accent-2);border-radius:24px;
+    background:rgba(94,230,255,.055);border:1px solid rgba(94,230,255,.2);
+    transition:transform .25s var(--ease),background .25s;
+  }
+  #quickPlay:active{transform:scale(.94);background:rgba(94,230,255,.15)}
+  #quickPlay .ico{width:17px;height:17px}
+  .nav-brand{align-items:center}
+  html[data-lang="en"] .nav-sub{letter-spacing:.13em}
+  .dock .dock-btn{min-width:44px;min-height:44px;justify-content:center}
+  .dock.at-top #dockTop{display:none}
+  .dock-btn--index{position:relative;overflow:hidden}
+  .dock-btn--index::after{
+    content:'';position:absolute;inset:auto 12% 3px;height:2px;border-radius:2px;
+    background:var(--accent);transform-origin:left;transform:scaleX(var(--page-progress,0));
+  }
+  #proj2 .proj-info{display:contents}
+  #proj2 .proj-no,#proj2 .proj-info h3{order:-1}
+  #proj2 .proj-info h3{margin-top:-8px;line-height:1.18;text-wrap:balance}
+  #proj2 .proj-bar{display:none}
+}
+@media screen and (max-width:767px) and (prefers-reduced-motion:no-preference){
+  .hero-taps{display:flex;align-items:center;gap:10px;font:12px/1.5 var(--f-mono);color:var(--ink-3);opacity:0}
+  body.hero-settled .hero-taps{opacity:1;transition:opacity .7s}
+  .hero-char{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  #quickPlay .ico{animation:target-spin 5s var(--ease-io) infinite}
+  @keyframes target-spin{0%,55%{rotate:0deg}100%{rotate:90deg}}
+  .hero-actions .btn--primary svg{animation:invite 2.6s ease-in-out infinite}
+  @keyframes invite{0%,60%,100%{translate:0}75%{translate:4px}85%{translate:-1px}}
+}
+@media screen and (max-width:374px){
+  html[data-lang="en"] .hero-latin{flex-direction:column;gap:4px}
+  html[data-lang="en"] .hero-identity::before{display:none}
+  .hero-actions .btn{font-size:13px}
+  .dock .dock-btn{gap:4px}
+}
+@media screen and (max-height:690px) and (max-width:767px){
+  .hero{gap:12px;padding-top:78px;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .hero-bottom{gap:12px;padding-top:12px}
+  .hero-role{font-size:14px;line-height:1.48}
+}
+
+/* 追踪台 · 保留实时示波器，将参数收进调节区 */
+.sim-open{overflow:hidden}
+#simDialog{
+  margin:0;border:0;width:100%;max-width:none;max-height:none;height:100vh;height:100dvh;
+  background:var(--bg);color:var(--ink);overscroll-behavior:contain;
+  padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
+          max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+}
+#simDialog::backdrop{background:#07090e}
+#simDialog .tracking-console{display:flex;flex-direction:column;min-height:100%}
+#simDialog .challenge-stage{display:flex;flex:1}
+#simDialog #tracking-pad{aspect-ratio:auto;min-height:220px}
+#simDialog .sim-tools{display:contents}
+#simDialog #simExpand{display:inline-flex;grid-column:1/-1;order:-1}
+#simDialog #simExpand svg{transform:scale(.75)}
+#simDialog .tracking-controls{grid-template-columns:1fr 1fr;z-index:2}
+#simDialog .is-challenging .tracking-seg:not(:first-child),
+#simDialog .is-challenging [data-track-mode=step],
+#simDialog .is-challenging #simAdvanced,
+#simDialog .is-challenging #trackingLock{display:none}
+#simDialog .is-challenging .tracking-seg:first-child{grid-template-columns:repeat(3,minmax(0,1fr))}
+#simDialog .is-challenging .tracking-controls{padding-block:4px}
+
+.sim-tools button:not([hidden]){
+  display:inline-flex;gap:6px;align-items:center;justify-content:center;color:var(--ink-2);
+  font:12px/1.3 var(--f-mono);border:1px solid var(--line);min-height:44px;border-radius:24px;
+  transition:color .24s,background .24s,transform .24s var(--ease);
+}
+.sim-tools button[aria-expanded=true],#simDialog #simExpand{color:var(--accent);background:rgba(212,255,90,.08)}
+.sim-tools button:active{transform:scale(.94)}
+.sim-tools .ico{width:15px;height:15px}
+@media screen and (max-width:767px),screen and (pointer:coarse) and (max-height:540px){
+  .tracking-console{border-color:rgba(94,230,255,.24);transition:border-color .3s}
+  .tracking-controls{display:grid;overflow:clip;grid-template-columns:1.2fr .9fr 1.2fr;gap:6px;padding:8px}
+  .sim-tools{display:contents}
+  .tracking-lock,.sim-tools button:not([hidden]){font-size:12px;letter-spacing:0;padding:4px;min-width:0}
+  .tracking-lock{display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:4px}
+  .tracking-seg{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+  .tracking-seg:first-child{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tracking-controls .tracking-seg .tracking-btn{padding:5px 2px;font-size:12px;min-height:44px;letter-spacing:0}
+  .tracking-console:not(.is-advanced) .tracking-seg:not(:first-child),
+  .tracking-console:not(.is-advanced) [data-track-mode=step]:not(.is-on){display:none}
+  .is-advanced .tracking-seg:first-child,
+  .tracking-seg:first-child:has([data-track-mode=step].is-on){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tracking-seg:first-child #challengeStart:not(.is-on){color:var(--accent-2);background:rgba(94,230,255,.09)}
+  #tracking-help{display:none}
+  .sim-tip,.is-challenging .sim-play-tip{
+    display:block;padding:12px 8px 3px;margin:0;text-align:center;color:var(--ink-2);font-size:13px;
+  }
+  .is-challenging .sim-tip{display:none}
+  .is-challenging .sim-play-tip{color:var(--accent-2)}
+  #tracking-pad{aspect-ratio:1.24;min-height:220px}
+  .tracking-readout{justify-content:space-between}
+  .challenge-status{position:relative}
+  .challenge-status::before{
+    content:'';position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--accent-2),var(--accent));
+    transform-origin:left;transform:scaleX(var(--time-left,1));
+  }
+  .challenge-result{background:radial-gradient(ellipse at top,#223930,#091118 85%)}
+  #challengeGrade{font:800 32px/1.3 var(--f-display);text-shadow:0 0 22px rgba(212,255,90,.35)}
+}
+@media screen and (max-width:410px){
+  html[data-lang="en"] .tracking-lock .ico{display:none}
+}
+@media screen and (max-width:374px){
+  .tracking-lock .ico,.sim-tools .ico{display:none}
+  .tracking-lock,.sim-tools button:not([hidden]){font-size:11px}
+  .tracking-controls .tracking-seg .tracking-btn{font-size:11px}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+  #simDialog[open] .tracking-console,.challenge-result:not([hidden]),.is-advanced .tracking-seg:not(:first-child){
+    animation:sim-enter .42s var(--ease) both;
+  }
+  @keyframes sim-enter{from{opacity:.15;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+}
+
+@media screen and (orientation:landscape) and (max-height:540px){
+  #simDialog .tracking-console{
+    display:grid;grid-template-columns:minmax(265px,36%) 1fr;
+    grid-template-rows:auto 1fr auto auto;height:100%;overflow:auto;
+  }
+  #simDialog .challenge-stage{grid-column:2;grid-row:1/-1;position:sticky;top:0;max-height:calc(100dvh - 18px)}
+  #simDialog .tracking-controls{align-self:start}
+  #simDialog .tracking-console > :not(.challenge-stage){grid-column:1}
+  #simDialog .tracking-console .tracking-lock .ico{display:none}
+  #simDialog .sim-tip,#simDialog .sim-play-tip{padding-block:6px 0}
+}

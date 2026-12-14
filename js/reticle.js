@@ -67,8 +67,8 @@
     t.y = r.top - hr.top + r.height / 2 + padY * 0.2;
     t.w = r.width - padX * 2 + 18;
     t.h = r.height - padY * 2 + 10;
-    tagId.textContent = el.textContent.trim();
     if (locked !== el) {
+      tagId.textContent = el.dataset.final || el.textContent.trim();
       if (locked) locked.classList.remove('is-locked');
       el.classList.add('is-locked');
       locked = el;
@@ -81,6 +81,8 @@
 
   function render(err) {
     box.style.transform = 'translate3d(' + (s.x - s.w / 2) + 'px,' + (s.y - s.h / 2) + 'px,0)';
+    // 右侧字母的误差读数也要留在屏幕内。
+    box.style.setProperty('--tag-limit', (hero.clientWidth - (s.x - s.w / 2) - 12) + 'px');
     box.style.width = s.w + 'px';
     box.style.height = s.h + 'px';
     axH.style.transform = 'translate3d(0,' + s.y + 'px,0)';
@@ -126,14 +128,61 @@
       lastPointer = performance.now();
     }, { passive: true });
     hero.addEventListener('pointerleave', function () { lastPointer = 0; cycleAt = 0; });
-  } else {
-    nameEl.addEventListener('click', function (e) {
-      var hit = e.target.closest('.hero-char');
-      if (!hit) return;
-      var k = chars().indexOf(hit);
-      if (k > -1) { mode = 'lock'; targetChar(k); holdUntil = performance.now() + 3200; cycleAt = holdUntil; }
-    });
   }
+
+  // 只监听浏览器确认的轻点，滑动翻页和按钮操作不参与收集。
+  var meter = hero.querySelector('.tap-meter');
+  var prompt = hero.querySelector('.hero-taps [data-i18n]');
+  var resetTimer;
+  function resetTaps() {
+    clearTimeout(resetTimer);
+    nameEl.querySelectorAll('.is-lit').forEach(function (el) { el.classList.remove('is-lit'); });
+    meter.replaceChildren();
+    chars().forEach(function () { meter.appendChild(document.createElement('i')); });
+    prompt.textContent = window.HS_I18N.t('hero.tap');
+  }
+  function burst(x, y, complete) {
+    var n = complete ? 32 : 10;
+    for (var i = 0; i < n; i++) {
+      var spark = document.createElement('i');
+      spark.className = 'tap-spark';
+      spark.style.left = x + 'px';
+      spark.style.top = y + 'px';
+      spark.style.setProperty('--angle', i * 360 / n + 'deg');
+      spark.style.setProperty('--reach', (complete ? 86 : 32) * (1 + Math.random()) + 'px');
+      spark.onanimationend = function () { this.remove(); };
+      layer.appendChild(spark);
+    }
+  }
+  resetTaps();
+  window.addEventListener('hs:langchange', resetTaps);
+  hero.addEventListener('click', function (e) {
+    if ((fine && e.pointerType !== 'touch' && innerWidth > 767) || !e.detail ||
+        e.target.closest('a,button,input,select,textarea')) return;
+    var hr = heroRect();
+    var x = e.clientX - hr.left, y = e.clientY - hr.top;
+    var list = chars();
+    var k = list.indexOf(e.target.closest('.hero-char'));
+    lastPointer = performance.now();
+    if (k === -1) {
+      mode = 'track';
+      release();
+      t.x = x; t.y = y; t.w = t.h = 54;
+      holdUntil = cycleAt = 0;
+      burst(x, y, false);
+      return;
+    }
+    mode = 'lock';
+    targetChar(k);
+    cycleAt = holdUntil = lastPointer + 3200;
+    list[k].classList.add('is-lit');
+    meter.children[k].classList.add('is-lit');
+    var done = list.every(function (el) { return el.classList.contains('is-lit'); });
+    if (done) prompt.textContent = window.HS_I18N.t('hero.lit');
+    burst(x, y, done);
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(resetTaps, done ? 2400 : 10000);
+  });
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (en) {
@@ -161,7 +210,8 @@
     if (idle && now > holdUntil) {
       if (mode !== 'lock') { mode = 'lock'; cycleAt = 0; }
       if (now >= cycleAt) { targetChar(cycleAt ? idx + 1 : idx); cycleAt = now + 1700; }
-    } else if (mode === 'lock' && locked) {
+    }
+    if (mode === 'lock' && locked) {
       targetChar(idx);   // 字母有视差位移，持续跟随
     }
     tagMode.textContent = mode === 'lock' ? 'LOCK' : 'TRACK';
