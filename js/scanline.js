@@ -13,6 +13,24 @@
     });
     head.appendChild(copy);
     head.classList.add('scanning');
+    // 只在副本上解码，保持原始标题、宽度和读屏顺序。
+    var title = copy.querySelector('.section-title');
+    var original = head.querySelector('.section-title');
+    var start = performance.now();
+    var glyphs = '01+/×#';
+    title.style.width = original.offsetWidth + 'px';
+    title.style.whiteSpace = 'nowrap';
+    title.style.overflow = 'hidden';
+    function decode(now) {
+      if (!copy.isConnected) return;
+      var tick = Math.floor((now - start) / 55);
+      var text = original.textContent;
+      title.textContent = text.split('').map(function (letter, i) {
+        return tick >= 3 + i * 7 / text.length ? letter : glyphs[(tick + i) % glyphs.length];
+      }).join('');
+      if (tick < 10) requestAnimationFrame(decode);
+    }
+    requestAnimationFrame(decode);
     function finish() {
       if (!copy.parentNode) return;
       head.removeChild(copy);

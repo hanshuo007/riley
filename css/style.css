@@ -1797,20 +1797,6 @@ html[data-lang="en"] .modal-title{font-family:var(--f-display);font-weight:800;l
 }
 .qr-id b{color:var(--accent);font-weight:500;letter-spacing:.06em}
 
-/* Promo reel */
-.reel{
-  border-radius:12px;overflow:hidden;
-  border:1px solid var(--line-2);background:#05070b;
-  aspect-ratio:16/9;display:grid;place-items:center;
-}
-.reel-video{display:block;width:100%;height:100%;background:#000}
-.reel-empty{
-  display:flex;flex-direction:column;align-items:center;gap:12px;
-  padding:24px;color:var(--ink-3);font-size:13.5px;text-align:center;
-}
-.reel-empty[hidden]{display:none}
-.reel-empty .ico{width:38px;height:38px;color:var(--accent);opacity:.75}
-
 /* ---------- 9. Footer 空心 RILEY 斜向高光扫过 ---------- */
 .footer-name{position:relative;overflow:hidden}
 .footer-name::after{

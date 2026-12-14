@@ -336,17 +336,15 @@
       'cmd.replaySub': 'Preloader',
       'cmd.print': 'Print / Save as Resume PDF',
       'cmd.printSub': 'A4',
-      'cmd.reel': 'Watch promo reel',
-      'cmd.reelSub': 'Video',
-      'reel.title': 'Promo reel',
-      'reel.coming': 'Coming soon — the reel has not been published yet.',
-      'reel.close': 'Close',
+      'tilt.fallback': 'Tilt unavailable. Swipe to explore.',
+      'tilt.off': 'Tilt disabled',
+      'tilt.on': 'Tilt your phone to move the scene',
+      'tilt.title': 'Tilt parallax',
 
       'toast.soundOn': 'UI sound: ON',
       'toast.soundOff': 'UI sound: OFF',
       'toast.bioCopied': 'Short bio copied',
       'toast.replay': 'Replaying intro…',
-      'toast.reelSoon': 'Promo reel — coming soon',
 
       /* —— 微信二维码名片 —— */
       'wechat.title': 'WeChat',
@@ -688,17 +686,15 @@
       'cmd.replaySub': '加载条',
       'cmd.print': '打印 / 导出简历 PDF',
       'cmd.printSub': 'A4',
-      'cmd.reel': '观看宣传短片',
-      'cmd.reelSub': '视频',
-      'reel.title': '宣传短片',
-      'reel.coming': '敬请期待 —— 短片尚未发布。',
-      'reel.close': '关闭',
+      'tilt.fallback': '感应不可用，滑动屏幕也能体验光轨',
+      'tilt.off': '已关闭重力感应',
+      'tilt.on': '轻轻倾斜手机，体验景深变化',
+      'tilt.title': '重力感应视差',
 
       'toast.soundOn': '界面音效：已开启',
       'toast.soundOff': '界面音效：已关闭',
       'toast.bioCopied': '个人简介已复制',
       'toast.replay': '正在重播开场动画…',
-      'toast.reelSoon': '宣传短片 —— 敬请期待',
 
       /* —— 微信二维码名片 —— */
       'wechat.title': '微信',

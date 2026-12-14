@@ -433,7 +433,12 @@
       if (reduce && particlesOn) drawFrame(0);
     });
 
-    window.addEventListener('mousemove', function (e) { fx = e.clientX; fy = e.clientY; }, { passive: true });
+    function follow(e) { fx = e.clientX; fy = e.clientY; }
+    function release() { fx = fy = -9999; }
+    window.addEventListener('pointermove', follow, { passive: true });
+    window.addEventListener('touchmove', function (e) { follow(e.touches[0]); }, { passive: true });
+    window.addEventListener('touchend', release, { passive: true });
+    window.addEventListener('touchcancel', release, { passive: true });
     window.addEventListener('mouseleave', function () { fx = -9999; fy = -9999; });
 
     function drawFrame(speed) {
@@ -681,9 +686,6 @@
       } },
       { icon: '文', label: t('cmd.print'), sub: t('cmd.printSub'), act: function () {
         setTimeout(function () { window.print(); }, 220);
-      } },
-      { icon: ICO.out, label: t('cmd.reel'), sub: t('cmd.reelSub'), act: function () {
-        if (window.HS_REEL) window.HS_REEL();
       } }
     ]);
   }
