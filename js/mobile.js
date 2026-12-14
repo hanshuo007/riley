@@ -55,28 +55,9 @@
     });
   }
 
-  /* ---------------- 底部胶囊：下滚收窄、上滚展开 ---------------- */
-  var lastY = window.scrollY || 0;
-  var compact = false;
-  var footerEl = document.querySelector('.footer');
+  // 显隐由 dock-autohide.js 统一处理，避免两处滚动监听互相覆盖。
   function onScrollDock() {
-    var y = window.scrollY || document.documentElement.scrollTop;
-    var dy = y - lastY;
-    if (Math.abs(dy) > 6) {
-      // 向下滚 → 收窄；向上滚 → 完整显示
-      var next = dy > 0 && y > 120;
-      if (next !== compact) {
-        compact = next;
-        if (dock) dock.classList.toggle('is-compact', compact);
-      }
-      lastY = y;
-    }
-    // 滚到页脚区域时把胶囊收到底部之外，绝不遮挡页脚文字
-    if (dock && footerEl) {
-      var fr = footerEl.getBoundingClientRect();
-      var hide = fr.top < window.innerHeight - 40;
-      dock.classList.toggle('is-hidden', hide);
-    }
+    var y = window.scrollY || 0;
     syncDock();
     parallaxTick(y);
   }
@@ -146,6 +127,7 @@
     if (sheet && sheet.classList.contains('is-open')) closeSheet(); else openSheet();
   });
   if (sheetBackdrop) sheetBackdrop.addEventListener('click', closeSheet);
+  $('#dockSheetGrab').addEventListener('click', closeSheet);
   bindSheet(sheet, sheetPanel, closeSheet);
 
   // 目录项点击：先跳转再关闭
@@ -199,7 +181,7 @@
   if (cmdInput) {
     cmdInput.addEventListener('focus', function () {
       setTimeout(function () {
-        if (cmdPanel && cmdPanel.scrollIntoView) {
+        if (cmd.classList.contains('is-open') && cmdPanel && cmdPanel.scrollIntoView) {
           cmdPanel.scrollIntoView({ block: 'end', behavior: 'auto' });
         }
       }, 260);

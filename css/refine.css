@@ -87,3 +87,91 @@ body.hero-settled .hero-char{transition:transform .5s cubic-bezier(.2,.6,.3,1),o
 }
 
 @media print{.rt{display:none!important}}
+
+/* ===== 手机端二期 · 阅读节奏与触屏操作 ===== */
+@media screen and (pointer:coarse) {
+  :is(button,a,[role="button"],.cmd-item){min-height:44px}
+  .tracking-btn,.tracking-lock{min-height:44px;padding-inline:12px}
+  .tracking-lock{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);font:12px var(--f-mono)}
+  .tracking-lock .ico{width:14px;height:14px}
+  .tracking-lock[aria-pressed=true]{color:#0a0d12;background:var(--accent)}
+  .skills-dots i{position:relative}
+  .skills-dots i::after{content:"";position:absolute;inset:-19px -4px}
+}
+@media screen and (max-width:767px) {
+  :root{--ink-3:rgba(238,241,246,.64)}
+  html{scroll-padding-bottom:84px}
+  body{padding-bottom:0}
+  main{padding-bottom:0}
+  .hero{padding-top:clamp(100px,13svh,130px)}
+  .section{padding-block:clamp(36px,5vh,52px) clamp(24px,3.5vh,40px);scroll-margin-top:66px}
+  .section-head{padding-bottom:14px;margin-bottom:22px;gap:12px}
+  .about{gap:18px}
+  .about-lead,.about-side{gap:14px}
+  .reveal-text{font-size:20px;line-height:1.36}
+  .reveal-text--dim{font-size:15px;line-height:1.6}
+  .portrait{padding:10px;gap:14px}
+  .portrait-frame{width:88px}
+  .info-card,.now-card{padding:12px 16px}
+  .info-row,.now-list li{padding:8px 0;gap:10px;line-height:1.45}
+  .years{padding-top:10px;margin-top:8px}
+  .years-head,.years-seg span,.portrait figcaption span,.tags span{letter-spacing:0}
+  .tl-item{padding:16px 0 16px 18px;gap:4px}
+  .tl-body p,.proj-info p{font-size:15px;line-height:1.58;margin-top:6px}
+  .tl-org{line-height:1.4}
+  .tags{gap:6px;margin-top:10px}
+  .tags span{padding:4px 8px}
+  .proj{grid-template-columns:minmax(0,1fr);padding:14px;gap:14px}
+  .proj-info{padding:0;gap:8px}
+  .proj-info p,.proj-info .tags{margin-top:0}
+  .proj-links{gap:7px;align-items:stretch}
+  .proj-links .btn{flex:1 0 auto;padding:10px 12px}
+  .proj-media{gap:7px}
+  #proj1 .routes,.marquee{display:none}
+  .skills{gap:10px;padding-inline:var(--pad) 14vw;scroll-padding-inline:var(--pad) 0}
+  .skill-card{flex-basis:calc(86vw - var(--pad) - 6px);width:auto;scroll-snap-align:start;gap:9px}
+  /* 露出的卡片不足旧显现阈值，滑动时也要始终可见。 */
+  .skills .skill-card[data-reveal]{opacity:1;transform:none}
+  .skills-swipe,.proj-swipe{margin-top:4px}
+  .skills-dots{margin-top:10px}
+  .section--contact{padding-bottom:26px}
+  .contact{gap:20px}
+  .footer{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  .footer-name{padding-block:18px 14px}
+  .footer-meta{padding-top:14px;gap:6px 16px;letter-spacing:.06em}
+  .dock{transition:transform .3s var(--ease)}
+  .dock.is-hidden{transform:translate(-50%,140%);pointer-events:none}
+  .dock:not(.is-compact) .dock-btn{padding-inline:10px;letter-spacing:.02em}
+  .dock-label{max-width:11ch;overflow:hidden;text-overflow:ellipsis}
+  .nav-sub,.nav-lang,.menu-foot,.hero-meta,.rt-tag,.scroll-hint-text,
+  .portrait figcaption span,.info-row>span,.years-head,.years-seg span,.now-en,
+  html[data-lang="en"] .now-list li span,.tags span,.proj-bar span,.proj-no,
+  .tracking-btn,.tracking-lock,.tracking-readout,.tracking-scope-label,.skill-no,.mail-hint,
+  .skills-swipe,.proj-swipe,.footer-meta,.dock-btn,.sheet-hint,.sheet-list a i,
+  .modal-kicker,.egg-bar span,.cmd-input kbd,.cmd-item .ci-icon,.cmd-item .ci-sub,.cmd-foot,.loader-meta{font-size:12px}
+  .tracking-controls{gap:6px;padding:8px}
+  .tracking-seg{flex:1 1 auto;justify-content:space-evenly}
+  .tracking-btn{flex:auto}
+  .tracking-lock{justify-content:center;flex:auto}
+  .hero-actions .btn{padding-inline:12px}
+  .section .proj-info,.tl-body{min-width:0}
+  .footer-meta{line-height:1.45}
+  .info-row b,.proj-info,.tl-body{overflow-wrap:anywhere}
+  .tracking-readout{gap:6px 10px;padding:9px 11px}
+  .tracking-scope-label,.proj-bar span,.proj-swipe,.skills-swipe{letter-spacing:.06em}
+  .hero-latin{flex-wrap:wrap}
+}
+.tracking-seg{flex-wrap:wrap;max-width:100%;border-radius:23px}
+@media screen and (max-width:420px) {
+  .dock-btn--search span{display:none}
+  .dock{gap:2px}
+}
+@media screen and (max-width:360px) {
+  .dock:not(.is-compact) .dock-btn{padding-inline:8px}
+  .tracking-seg{gap:2px}
+  .tracking-btn{padding-inline:9px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation-delay:0s!important}
+  .dock.is-hidden{transform:translate(-50%,140%)}
+}
