@@ -54,3 +54,159 @@
 @media (prefers-reduced-motion:reduce),print{
   .motion-trail,.sky-orbit,.touch-light,#tiltToggle:not([hidden]){display:none}
 }
+
+/* 手机导航在滑动时保留四个可用按钮。 */
+@media screen and (max-width:767px){
+  #dock{
+    background:linear-gradient(113deg,#c3efff0c,#79b7f804 58%,#cdff690d),rgba(9,15,21,.78);
+    border-color:#d7f6ff30;
+    box-shadow:inset 0 1px 0 #fff2,0 10px 36px #0008,0 2px 6px #0004;
+    transition:padding .35s var(--ease),box-shadow .35s,border-color .35s;
+  }
+  #dock .dock-btn{letter-spacing:0;min-width:44px;flex-shrink:0}
+  #dock #dockIndex{min-width:44px;flex-shrink:1}
+  #dock .dock-label,#dock .dock-btn--search span{
+    white-space:nowrap;overflow:hidden;max-width:11ch;
+    transition:max-width .42s var(--ease),opacity .26s ease;
+  }
+  #dock.is-compact{padding:3px;box-shadow:0 6px 25px #0008,inset 0 1px 0 #fff2}
+  #dock.is-compact .dock-btn{padding-inline:8px}
+  #dock.is-compact :is(.dock-label,.dock-btn--search span){display:block;max-width:0;opacity:0}
+  #dock .dock-ink{
+    top:50%;bottom:auto;height:44px;margin-top:-22px;
+    background:linear-gradient(135deg,#d4ff5a3b,#d4ff5a10);
+    box-shadow:inset 0 1px 1px #edffb552,inset 0 0 0 1px #caff5b26,0 0 14px #d4ff5a09;
+    transition:translate .44s cubic-bezier(.2,.84,.21,1.08),width .34s var(--ease),scale .32s var(--ease);
+  }
+  #dock:active .dock-ink{scale:1.1 .9}
+  .sheet-panel{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
+  .sheet{transition:visibility 0s .42s}
+  .sheet.is-open{transition-delay:0s}
+}
+@media screen and (max-width:384px){
+  #dock .dock-btn--search span{display:none}
+  #dock .dock-btn--search{gap:0}
+}
+@media screen and (max-width:767px) and (prefers-reduced-motion:no-preference){
+  /* 保留原有加载动画与姓名解码。仅在首次开场补上轨道和内容的先后层次。 */
+  body.is-ready:not(.hero-settled) .sky-orbit{animation:orbit-rise 1.2s var(--ease) both}
+  body.is-ready:not(.hero-settled) .hero-role{animation:mobile-rise .7s .34s var(--ease) both}
+  body.is-ready:not(.hero-settled) .hero-actions .btn{animation:mobile-rise .65s .49s var(--ease) both}
+  body.is-ready:not(.hero-settled) .hero-actions .btn + .btn{animation-delay:.57s}
+  @keyframes orbit-rise{from{opacity:0;scale:.76;rotate:-9deg}to{opacity:1;scale:1;rotate:0deg}}
+  @keyframes mobile-rise{from{translate:0 15px;opacity:0}to{translate:0;opacity:1}}
+  .bg{transition:transform .5s cubic-bezier(.18,.7,.22,1)}
+  .sky-orbit{translate:calc(var(--depth-x,0px) * -.7) calc(var(--depth-y,0px) * -.7);transition:translate .43s ease-out}
+  .glint{scale:.985}
+  .glint::after{background:radial-gradient(150px circle at var(--gx) var(--gy),#d3fff82e,#60e8ff0d 52%,transparent)}
+  .hero-actions .btn:active{scale:.96}
+  .about-side.is-in > *{animation:mobile-rise .72s .04s var(--ease) backwards}
+  .about-side.is-in > :nth-child(2){animation-delay:.13s}
+  .about-side.is-in > :nth-child(3){animation-delay:.22s}
+  .proj.is-in .proj-info h3,.proj.is-in .proj-info p{animation:mobile-rise .78s .14s var(--ease) backwards}
+  .proj.is-in .proj-info p{animation-delay:.22s}
+  .sheet.is-open li{animation:mobile-rise .4s var(--ease) backwards}
+  .sheet.is-open li:nth-child(2){animation-delay:.04s}
+  .sheet.is-open li:nth-child(3){animation-delay:.08s}
+  .sheet.is-open li:nth-child(4){animation-delay:.12s}
+  .sheet.is-open li:nth-child(5){animation-delay:.16s}
+  .sheet.is-open li:nth-child(6){animation-delay:.2s}
+  @supports (animation-timeline:view()){
+    .portrait-frame img,.proj-stage img{
+      animation:media-depth linear both;
+      animation-timeline:view();
+      animation-range:entry 0% exit 100%;
+    }
+    @keyframes media-depth{from{scale:1.06;translate:0 -2%}50%{scale:1;translate:0}to{scale:1.06;translate:0 2%}}
+  }
+}
+
+/* 双轴调参 · 由浏览器原生对话框处理返回键和焦点，抽屉不参与画布排版。 */
+#tuneDrawer:not([open]){display:none}
+html.tune-open{overflow:hidden}
+#tuneDrawer{
+  position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,540px);max-width:100%;
+  max-height:95vh;max-height:95dvh;padding:0;border:0;border-radius:26px 26px 0 0;
+  overflow:auto;overscroll-behavior:contain;background:transparent;color:var(--ink);
+}
+#tuneDrawer::backdrop{background:rgba(1,6,11,.52)}
+.tune-sheet{
+  padding:0 18px calc(20px + env(safe-area-inset-bottom,0px));
+  background:radial-gradient(ellipse at 15% 0,#5ee6ff13,transparent 55%),#101820f5;
+  -webkit-backdrop-filter:blur(28px) saturate(155%);backdrop-filter:blur(28px) saturate(155%);
+  border:1px solid #cbf4ff30;border-bottom:none;border-radius:26px 26px 0 0;
+  box-shadow:inset 0 1px 0 #fff1;transition:transform .3s var(--ease);
+}
+.tune-header{position:relative;padding-top:14px;display:flex;align-items:center;justify-content:space-between;touch-action:none}
+.tune-header::before{
+  content:'';position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  width:36px;height:4px;border-radius:9px;background:#cadbe347;
+}
+.tune-header h4{margin:0;font-size:19px;letter-spacing:-.02em}
+#tuneDone{font-size:15px;color:var(--accent);min-height:44px;padding-inline:10px;font-weight:600}
+.tune-options p{margin:13px 0 7px;color:#bed0d9;font-size:12px;letter-spacing:.04em}
+.tune-row{display:flex;background:#060e16b8;border:1px solid #bfeaff20;border-radius:18px;padding:4px}
+.tune-row button{
+  flex:1;min-width:0;min-height:44px;border-radius:14px;
+  color:var(--ink-2);font-size:13px;transition:color .22s;
+}
+.tune-row button.is-on{color:#091113;background:var(--accent);font-weight:600}
+@media (prefers-reduced-motion:no-preference){
+  #tuneDrawer[open]{animation:tune-up .4s cubic-bezier(.2,.82,.2,1)}
+  #tuneDrawer[open]::backdrop{animation:tune-dim .28s}
+  @keyframes tune-up{from{transform:translateY(100%)}to{transform:none}}
+  @keyframes tune-dim{from{opacity:0}to{opacity:1}}
+}
+@media screen and (max-width:767px),screen and (pointer:coarse) and (max-height:540px){
+  .has-slider{position:relative;isolation:isolate}
+  .has-slider::before{
+    position:absolute;content:'';z-index:-1;pointer-events:none;
+    top:0;left:0;translate:var(--tab-x) var(--tab-y);width:var(--tab-w);height:var(--tab-h);
+    border-radius:22px;background:linear-gradient(150deg,#e1ff83,var(--accent) 72%);box-shadow:0 0 16px #d4ff5a22;
+    transition:translate .32s cubic-bezier(.23,.83,.26,1.08),width .32s var(--ease);
+  }
+  .tune-row.has-slider::before{border-radius:14px}
+  .has-slider button.is-on{background:transparent}
+  .tracking-console:not(.is-advanced) .tracking-seg:first-child:has([data-track-mode=step].is-on){
+    grid-template-columns:1fr 1.12fr .8fr 1.23fr;
+  }
+  .tracking-console:not(.is-advanced) .tracking-seg:has([data-track-mode=step].is-on) button{
+    padding-inline:0;font-size:clamp(10px,3.05vw,12px);
+  }
+  .tracking-console.is-challenging #simAdvanced{display:none}
+  .tracking-console.is-challenging .tracking-lock{display:none}
+  .tracking-console.is-challenging .sim-tools #simExpand{grid-column:1/-1}
+  #simDialog .tracking-console:not(.is-challenging) :is(#simExpand,#simAdvanced){grid-column:auto;order:0}
+  #simDialog .tracking-console .tracking-controls{padding-block:5px}
+  #simDialog .tracking-console .tracking-seg:first-child{order:1}
+  #simDialog .tracking-console #tracking-pad{min-height:160px}
+  #simDialog .tracking-scope{margin-top:auto}
+}
+@media screen and (orientation:landscape) and (max-height:540px){
+  /* 横屏把参数放到左边，右侧仍能观察同一条轨迹。 */
+  #tuneDrawer{
+    inset:0 auto 0 0;margin:auto 0;width:clamp(278px,36vw,340px);
+    max-height:100dvh;border-radius:0 22px 22px 0;
+  }
+  #tuneDrawer::backdrop{background:#02070c36}
+  .tune-sheet{
+    padding:0 12px 12px max(12px,env(safe-area-inset-left));
+    border-radius:0 22px 22px 0;border-bottom:1px solid #cbf4ff30;
+  }
+  .tune-options p{margin:5px 0 3px;line-height:1.2}
+  .tune-header{padding-top:9px}
+  .tune-header h4{font-size:17px}
+  .tune-row{padding:2px}
+  .tune-row button{font-size:12px}
+  @media (prefers-reduced-motion:no-preference){
+    #tuneDrawer[open]{animation-name:tune-side}
+    @keyframes tune-side{from{transform:translateX(-100%)}to{transform:none}}
+  }
+  #simDialog .tracking-console{grid-template-columns:clamp(245px,35%,320px) 1fr}
+  #simDialog .tracking-console .challenge-stage{min-width:0}
+  #simDialog #simExpand .ico{display:none}
+  #simDialog .tracking-console .tracking-seg:has([data-track-mode=step].is-on) button{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  #dock,#dock .dock-label,#dock .dock-btn--search span,.has-slider::before{transition:none}
+}

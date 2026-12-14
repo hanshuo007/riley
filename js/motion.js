@@ -82,6 +82,7 @@
   const ctx = canvas.getContext('2d');
   const points = [];
   let frame, card;
+  const cards = '.proj-stage,.portrait,.skill-card,.tl-item,.now-card,.info-card';
   function size() {
     const d = Math.min(devicePixelRatio, 2);
     canvas.width = innerWidth * d;
@@ -99,14 +100,14 @@
       const prev = points[i-1];
       ctx.globalAlpha = (1-age) ** 2;
       ctx.fillStyle = i % 2 ? '#d4ff5a' : '#92efff';
-      ctx.shadowBlur = 9;
+      ctx.shadowBlur = 9 + 9*p.speed;
       ctx.shadowColor = '#5ee6ff';
       ctx.beginPath();
-      ctx.arc(p.x + Math.sin(p.t) * age * 19, p.y - age * 26, 1.7 - age, 0, 2*Math.PI);
+      ctx.arc(p.x + Math.sin(p.t) * age * 19, p.y - age * 26, 1.7 + p.speed*.7 - age, 0, 2*Math.PI);
       ctx.fill();
       if (!prev || p.first || age > .6) return;
       ctx.strokeStyle = '#9ef8ff';
-      ctx.lineWidth = 2 * (1 - age * 1.6);
+      ctx.lineWidth = (2 + p.speed*1.5) * (1 - age * 1.6);
       ctx.beginPath();
       ctx.moveTo(prev.x, prev.y);
       ctx.lineTo(p.x,p.y);
@@ -115,7 +116,13 @@
     if (points.length) frame = requestAnimationFrame(trail);
   }
   function glow(el, x, y) {
-    if (card && card !== el) card.classList.remove('glint');
+    if (card && card !== el) {
+      card.classList.remove('glint');
+      if (coarse.matches && card.animate && !reduced.matches) {
+        card.animate([{scale:'.985'}, {scale:'1.008',offset:.54}, {scale:'1'}],
+          {duration:380,easing:'cubic-bezier(.2,.7,.28,1)'});
+      }
+    }
     card = el;
     if (!el) return;
     const box = el.getBoundingClientRect();
@@ -133,9 +140,13 @@
     light.style.setProperty('--y', y + 'px');
     light.classList.add('on');
     if (!enabled) depth(clamp(x/innerWidth*2-1), clamp(y/innerHeight*2-1));
-    points.push({x,y,t:performance.now(),first:e.type === 'touchstart'});
+    const now = performance.now();
+    const prev = points[points.length - 1];
+    const first = e.type === 'touchstart';
+    const speed = first || !prev ? 0 : Math.min(1, Math.hypot(x-prev.x, y-prev.y) / Math.max(1, now-prev.t) / 2);
+    points.push({x,y,t:now,first,speed});
     if (!frame) frame = requestAnimationFrame(trail);
-    glow(e.target.closest('.proj-stage,.portrait,.skill-card'),x,y);
+    glow(e.target.closest(cards),x,y);
   }
   function release() {
     glow(null);
@@ -160,17 +171,33 @@
   ink.setAttribute('aria-hidden','true');
   dock.prepend(ink);
   const home = $('#dockIndex');
-  let pressed;
+  let pressed, settleTimer;
   function flow() {
     const target = pressed || home;
     ink.style.translate = target.offsetLeft + 'px 0';
     ink.style.width = target.offsetWidth + 'px';
   }
-  dock.addEventListener('pointerdown', e => { pressed = e.target.closest('button'); flow(); });
+  dock.addEventListener('pointerdown', e => { clearTimeout(settleTimer); pressed = e.target.closest('button'); flow(); });
   function settle() { pressed = null; flow(); }
-  window.addEventListener('pointerup', () => { if (pressed) setTimeout(settle,180); });
+  window.addEventListener('pointerup', () => { if (pressed) settleTimer = setTimeout(settle,180); });
   dock.addEventListener('pointercancel',settle);
   if (window.ResizeObserver) new ResizeObserver(flow).observe(home);
   window.addEventListener('resize',flow);
   flow();
+
+  // 按实际按钮位置移动高亮，兼容双语和屏幕旋转。
+  document.querySelectorAll('.tracking-controls .tracking-seg,.tune-row').forEach(row => {
+    function slide() {
+      const active = row.querySelector('[aria-pressed=true]');
+      if (!active || !active.offsetWidth) { row.classList.remove('has-slider'); return; }
+      row.style.setProperty('--tab-x', active.offsetLeft + 'px');
+      row.style.setProperty('--tab-y', active.offsetTop + 'px');
+      row.style.setProperty('--tab-w', active.offsetWidth + 'px');
+      row.style.setProperty('--tab-h', active.offsetHeight + 'px');
+      row.classList.add('has-slider');
+    }
+    new MutationObserver(slide).observe(row, {subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+    if (window.ResizeObserver) new ResizeObserver(slide).observe(row);
+    slide();
+  });
 })();
