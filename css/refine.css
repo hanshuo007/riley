@@ -388,15 +388,19 @@ html[data-daypart] .bg-aurora--2{color:var(--horizon);opacity:var(--glint)}
 #simDialog::backdrop{background:#07090e}
 #simDialog .tracking-console{display:flex;flex-direction:column;min-height:100%}
 #simDialog .challenge-stage{display:flex;flex:1}
+/* 蓝点有独立触摸区，未锁定时仍可从画布其余区域滚动页面。 */
+.tracking-target::before{content:'';position:absolute;inset:-18px;pointer-events:auto;touch-action:none}
+.tracking-console.is-locked #tracking-pad,#simDialog #tracking-pad{touch-action:none}
 #simDialog #tracking-pad{aspect-ratio:auto;min-height:220px}
+#simDialog #trackingLock{display:none}
+#simDialog #simAdvanced{grid-column:1/-1}
 #simDialog .sim-tools{display:contents}
 #simDialog #simExpand{display:inline-flex;grid-column:1/-1;order:-1}
 #simDialog #simExpand svg{transform:scale(.75)}
 #simDialog .tracking-controls{grid-template-columns:1fr 1fr;z-index:2}
 #simDialog .is-challenging .tracking-seg:not(:first-child),
 #simDialog .is-challenging [data-track-mode=step],
-#simDialog .is-challenging #simAdvanced,
-#simDialog .is-challenging #trackingLock{display:none}
+#simDialog .is-challenging #simAdvanced{display:none}
 #simDialog .is-challenging .tracking-seg:first-child{grid-template-columns:repeat(3,minmax(0,1fr))}
 #simDialog .is-challenging .tracking-controls{padding-block:4px}
 

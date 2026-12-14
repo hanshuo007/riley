@@ -5,22 +5,16 @@
    3) 横向划卡（Skills 圆点指示、PROJECT 01 主图滑动切换）
    4) 触控反馈（按压回弹 + 轻震动）、PROJECT 02 画布防冲突锁
    5) 滚动惯性视差（背景粒子速度差漂移）
-   桌面端（>= 1024px）不执行任何逻辑
    ========================================================= */
 (function () {
   'use strict';
 
-  var mq = window.matchMedia('(max-width: 767px)');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var I18N = window.HS_I18N;
   function t(key) { return I18N ? I18N.t(key) : key; }
 
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
-
-  // 只在手机端运行；桌面端直接退出，零副作用
-  function isMobile() { return mq.matches; }
-  var booted = false;
 
   /* ---------------- 轻震动反馈（安卓生效，iOS 静默忽略） ---------------- */
   function buzz(ms) {
@@ -242,7 +236,15 @@
   var pad = $('#tracking-pad');
   var lockBtn = $('#trackingLock');
   var consoleEl = pad && pad.closest('.tracking-console');
+  var dialog = $('#simDialog');
+  var tip = $('#simTip');
   var locked = false;
+
+  function updateTip() {
+    var key = dialog.open ? 'sim.drag' : (locked ? 'sim.lockOn' : 'sim.tap');
+    tip.dataset.i18n = key;
+    tip.textContent = t(key);
+  }
 
   function setLocked(on) {
     locked = !!on;
@@ -253,7 +255,7 @@
       if (span) span.textContent = t(locked ? 'sim.unlock' : 'sim.lock');
     }
     if (consoleEl) consoleEl.classList.toggle('is-locked', locked);
-    if (pad) pad.style.touchAction = locked ? 'none' : 'pan-y';
+    updateTip();
   }
 
   if (window.HS_TRACK) window.HS_TRACK.setLocked = setLocked;
@@ -267,7 +269,14 @@
       buzz(10);
     });
 
-    // 锁定后：手指拖动实时移动蓝色 Target
+    // 轻点后恢复连续拖动。未锁定时，空白处的纵向手势仍交给页面。
+    pad.addEventListener('click', function (e) {
+      if (locked || dialog.open || challenging() || !e.detail) return;
+      var touch = e.pointerType ? e.pointerType === 'touch' : matchMedia('(pointer:coarse)').matches;
+      if (touch) setLocked(true);
+    });
+
+    // 直接按住蓝点也能拖动，全屏无需改变页面内的锁定状态。
     var drag = false;
     function place(tp) {
       var plane = pad.querySelector('.tracking-grid');
@@ -279,20 +288,23 @@
       }
     }
     pad.addEventListener('touchstart', function (e) {
-      if (challenging() || !locked) return;               // 未锁定：放行，让页面正常滚动
+      if (challenging() || e.touches.length !== 1) return;
+      if (!dialog.open && !locked) {
+        if (!e.target.closest('.tracking-target')) return;
+        setLocked(true);
+      }
       drag = true;
       if (window.HS_TRACK) window.HS_TRACK.setMode('manual');
       place(e.touches[0]);
       if (e.cancelable) e.preventDefault();
     }, { passive: false });
     pad.addEventListener('touchmove', function (e) {
-      if (challenging() || !locked || !drag) return;
+      if (challenging() || !drag || e.touches.length !== 1) return;
       place(e.touches[0]);
       if (e.cancelable) e.preventDefault();
     }, { passive: false });
     pad.addEventListener('touchend', function () { drag = false; });
 
-    // 轻点由 tracking.js 定位目标；仅显式锁定后才接管纵向手势。
     pad.addEventListener('touchcancel', function () { drag = false; });
     setLocked(false);
   }
@@ -300,7 +312,6 @@
   /* 同一个模拟器在卡片和全屏之间移动，保留轨迹、参数和挑战进度。 */
   var advanced = $('#simAdvanced');
   var expand = $('#simExpand');
-  var dialog = $('#simDialog');
   var panelAnimation;
   advanced.addEventListener('click', function () {
     var controls = $('.tracking-controls', consoleEl);
@@ -334,6 +345,7 @@
       labelExpand(true);
       document.documentElement.classList.add('sim-open');
       dialog.showModal();
+      updateTip();
       dialog.scrollTop = 0;
       expand.focus({ preventScroll: true });
     }
@@ -353,6 +365,7 @@
       spacer.replaceWith(consoleEl);
       document.documentElement.classList.remove('sim-open');
       labelExpand(false);
+      updateTip();
       opener.focus({ preventScroll: true });
     });
   } else {
@@ -387,22 +400,4 @@
     bg.style.transform = 'translate3d(0,' + (-shift) + 'px,0) scale(1.06)';
   }
   if (reduce && bg) bg.style.transform = '';
-
-  /* ---------------- 启动 ---------------- */
-  function boot() {
-    if (!challenging()) setLocked(false);
-  }
-
-  // 手机端立即启动；桌面端不执行任何逻辑。
-  // 视口在运行中从桌面缩到手机时再初始化。
-  if (isMobile()) {
-    booted = true;
-    boot();
-  } else {
-    var onChange = function () {
-      if (isMobile() && !booted) { booted = true; boot(); }
-    };
-    if (mq.addEventListener) mq.addEventListener('change', onChange);
-    else if (mq.addListener) mq.addListener(onChange);
-  }
 })();

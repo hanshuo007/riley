@@ -179,8 +179,9 @@
 
     // 8 字巡航：目标沿双轴连续运动
     if (mode === 'fig8') {
-      if (!reduce) phase += (elapsed / 1000) * FIG8_SPEED;
-      else if (time - lastStep < 800) { frame = requestAnimationFrame(step); return; }
+      // 减少动效时仍要推进相位，否则巡航会一直停在中心。
+      if (reduce && time - lastStep < 800) { frame = requestAnimationFrame(step); return; }
+      phase += (reduce ? 0.8 : elapsed / 1000) * FIG8_SPEED;
       lastStep = time;
       assign(50 + FIG8_AX * Math.sin(phase), 50 + FIG8_AY * Math.sin(phase * 2));
     }
