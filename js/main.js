@@ -291,46 +291,8 @@
   var railFill = $('#railFill');
   var tlFill = $('#timelineFill');
   var timeline = $('#timeline');
-  // 调整真实的阅读顺序，保留项目 ID、深链接和已绑定的交互。
-  var phone = matchMedia('screen and (max-width:767px), screen and (pointer:coarse) and (max-height:540px)');
-  var sections;
-  function layoutSections() {
-    var mobile = phone.matches;
-    var before = mobile ? 'about' : 'skills';
-    $('#top').insertBefore($('#projects'), $('#' + before));
-    $('#projects').insertBefore($(mobile ? '#proj2' : '#proj1'), $(mobile ? '#proj1' : '#proj2'));
-    $$('#projects .proj-no').forEach(function (el, i) { el.textContent = 'PROJECT 0' + (i + 1); });
-    sections = ['top'].concat($$('#top > .section').map(function (el) { return el.id; }));
-    $$('.nav-links, .menu-links, .rail, #dockSheet .sheet-list').forEach(function (list) {
-      function item(id) {
-        var link = $('a[href="#' + id + '"]', list);
-        return link.closest('li') || link;
-      }
-      list.insertBefore(item('projects'), item(before));
-      sections.slice(1).forEach(function (id, i) {
-        $('i, span', item(id)).textContent = '0' + (i + 1);
-      });
-    });
-    sections.slice(1).forEach(function (id, i) {
-      $('#' + id + ' .section-index').textContent = '0' + (i + 1);
-    });
-    var cta = $('.hero-actions .btn--primary');
-    var label = $('span', cta);
-    var key = mobile ? 'hero.try' : 'hero.btnWork';
-    cta.setAttribute('href', mobile ? '#proj2' : '#projects');
-    label.setAttribute('data-i18n', key);
-    label.textContent = t(key);
-    $('.scroll-hint').setAttribute('href', mobile ? '#projects' : '#about');
-  }
-  layoutSections();
-  function onLayoutChange() {
-    layoutSections();
-    buildCommands();
-    if (isCmdOpen()) renderCmd(cmdInput.value.trim());
-    requestScroll();
-  }
-  if (phone.addEventListener) phone.addEventListener('change', onLayoutChange);
-  else phone.addListener(onLayoutChange);
+  // 各端沿用正文顺序，导航高亮、底栏和命令面板共用同一份章节列表。
+  var sections = ['top'].concat($$('#top > .section').map(function (el) { return el.id; }));
   var railItems = $$('.rail-item');
   var navLinks = $$('.nav-links a');
 

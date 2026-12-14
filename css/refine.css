@@ -334,7 +334,6 @@ html[data-daypart] .bg-aurora--2{color:var(--horizon);opacity:var(--glint)}
   .hero-actions .btn--ghost{background:rgba(255,255,255,.04)}
   .nav{padding-block:14px}
   .nav.is-scrolled{padding-block:9px}
-  #langToggle{display:none}
   #quickPlay:not([hidden]){
     display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;
     font:12px var(--f-mono);color:var(--accent-2);border-radius:24px;
