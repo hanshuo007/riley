@@ -1,4 +1,4 @@
-/* 手机动效不拦截滚动。锁住的追踪画布使用它自己的光轨。 */
+/* 手机动效不拦截滚动。追踪画布使用它自己的光轨。 */
 (function () {
   'use strict';
   const $ = selector => document.querySelector(selector);
@@ -127,7 +127,7 @@
   }
   function move(e) {
     if (reduced.matches || e.touches.length !== 1 ||
-        e.target.closest('button:not(#tracking-pad),a,dialog,.sheet,.cmd,.modal,.tracking-console.is-locked,input')) return;
+        e.target.closest('button,a,dialog,.sheet,.cmd,.modal,.tracking-console,input')) return;
     const {clientX:x, clientY:y} = e.touches[0];
     light.style.setProperty('--x', x + 'px');
     light.style.setProperty('--y', y + 'px');
@@ -135,7 +135,7 @@
     if (!enabled) depth(clamp(x/innerWidth*2-1), clamp(y/innerHeight*2-1));
     points.push({x,y,t:performance.now(),first:e.type === 'touchstart'});
     if (!frame) frame = requestAnimationFrame(trail);
-    glow(e.target.closest('.proj-stage,.portrait,.skill-card,.tracking-console'),x,y);
+    glow(e.target.closest('.proj-stage,.portrait,.skill-card'),x,y);
   }
   function release() {
     glow(null);
