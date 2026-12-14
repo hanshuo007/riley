@@ -349,25 +349,56 @@
       dialog.scrollTop = 0;
       expand.focus({ preventScroll: true });
     }
-    quickPlay.addEventListener('click', function () {
-      openConsole(quickPlay);
-      if (!challenging()) window.HS_TRACK.play();
-    });
-    $('#challengeExit').addEventListener('click', function () {
-      if (dialog.open && opener === quickPlay) dialog.close();
-    });
-    expand.addEventListener('click', function () {
-      if (dialog.open) dialog.close();
-      else openConsole(expand);
-    });
-    dialog.addEventListener('close', function () {
+    // 过渡只捕捉追踪台。真实画布始终使用最终尺寸，坐标、误差和触摸区域不参与缩放。
+    var swapping = false;
+    function transitionConsole(change) {
+      if (swapping) return;
+      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        change();
+        return;
+      }
+      swapping = true;
+      document.documentElement.classList.add('sim-swapping');
+      var transition = document.startViewTransition(change);
+      transition.finished.finally(function () {
+        document.documentElement.classList.remove('sim-swapping');
+        swapping = false;
+      });
+    }
+    function restoreConsole() {
+      if (dialog.open || !spacer.isConnected) return;
       if (opener === quickPlay && challenging()) window.HS_TRACK.setMode('manual');
       spacer.replaceWith(consoleEl);
       document.documentElement.classList.remove('sim-open');
       labelExpand(false);
       updateTip();
       opener.focus({ preventScroll: true });
+    }
+    function closeConsole() {
+      transitionConsole(function () {
+        dialog.close();
+        restoreConsole();
+      });
+    }
+    quickPlay.addEventListener('click', function () {
+      transitionConsole(function () {
+        openConsole(quickPlay);
+        if (!challenging()) window.HS_TRACK.play();
+      });
     });
+    $('#challengeExit').addEventListener('click', function () {
+      if (dialog.open && opener === quickPlay) closeConsole();
+    });
+    expand.addEventListener('click', function () {
+      if (dialog.open) closeConsole();
+      else transitionConsole(function () { openConsole(expand); });
+    });
+    dialog.addEventListener('cancel', function (e) {
+      if (!e.cancelable) return;
+      e.preventDefault();
+      closeConsole();
+    });
+    dialog.addEventListener('close', restoreConsole);
   } else {
     expand.hidden = true;
   }

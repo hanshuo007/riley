@@ -15,6 +15,8 @@
   var coordinates = document.getElementById('tracking-coordinates');
   var errorOut = document.getElementById('tracking-error');
   var trailLine = document.getElementById('tracking-trail');
+  var gap = document.getElementById('tracking-gap');
+  var gradient = document.getElementById('errorGradient');
   var modeButtons = Array.prototype.slice.call(document.querySelectorAll('[data-track-mode]'));
   var algoButtons = Array.prototype.slice.call(document.querySelectorAll('[data-track-algo]'));
   var dampButtons = Array.prototype.slice.call(document.querySelectorAll('[data-track-damp]'));
@@ -53,12 +55,53 @@
     pad.style.setProperty('--tracker-y', tracker.y + '%');
   }
 
-  function paintTrail() {
-    if (!trailLine) return;
-    var pts = history.map(function (p) {
-      return p.x.toFixed(2) + ',' + p.y.toFixed(2);
-    }).join(' ');
-    trailLine.setAttribute('points', pts);
+  // 连续采样的轨迹在快速移动时自然拉长。分段绘制，转弯处也能按先后顺序渐隐。
+  var segments = [];
+  var wasApart = false;
+  for (var i = 1; i < TRAIL_FRAMES; i++) {
+    var segment = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    var strength = 1 - (i - 1) / (TRAIL_FRAMES - 1);
+    segment.style.display = 'none';
+    segment.setAttribute('vector-effect', 'non-scaling-stroke');
+    segment.setAttribute('opacity', strength * strength);
+    segment.setAttribute('stroke-width', 0.6 + strength * 1.9);
+    segments.push(trailLine.appendChild(segment));
+  }
+
+  function connect(line, a, b) {
+    line.setAttribute('x1', a.x);
+    line.setAttribute('y1', a.y);
+    line.setAttribute('x2', b.x);
+    line.setAttribute('y2', b.y);
+  }
+
+  function paintTrail(err, rect) {
+    var now = performance.now();
+    history.push({ x: tracker.x, y: tracker.y, time: now });
+    while (history.length > TRAIL_FRAMES || now - history[0].time > 420) history.shift();
+    segments.forEach(function (line, index) {
+      var j = history.length - 1 - index;
+      if (j > 0) connect(line, history[j - 1], history[j]);
+      line.style.display = j > 0 ? '' : 'none';
+    });
+    trailLine.classList.toggle('is-resting', mode === 'manual' && err === 0);
+
+    // 虚线和锁定波纹仅依赖本帧读数，不改变误差、控制器或挑战判定。
+    if (err > 10) {
+      connect(gap, tracker, target);
+      connect(gradient, tracker, target);
+      var distance = err / Math.max(1, Math.min(rect.width, rect.height));
+      var hue = Math.max(12, 68 - distance * 120);
+      gradient.style.setProperty('--gap-color', 'hsl(' + hue + ',100%,66%)');
+    }
+    gap.style.opacity = Math.min(1, Math.max(0, (err - 10) / 14));
+    if (err > 18) {
+      wasApart = true;
+      plane.classList.remove('is-acquired');
+    } else if (wasApart && err < 4) {
+      wasApart = false;
+      if (!reduced.matches && mode !== 'challenge') plane.classList.add('is-acquired');
+    }
   }
 
   // 读数与示波器共享本帧的尺寸和误差，避免写入 DOM 后再次触发布局。
@@ -96,6 +139,8 @@
   }
 
   function paintTarget() {
+    pad.style.setProperty('--light-u', target.x / 100);
+    pad.style.setProperty('--light-v', target.y / 100);
     pad.style.setProperty('--target-x', target.x + '%');
     pad.style.setProperty('--target-y', target.y + '%');
     if (coordinates) {
@@ -162,12 +207,10 @@
   }
 
   function renderFrame(rect) {
-    history.push({ x: tracker.x, y: tracker.y });
-    if (history.length > TRAIL_FRAMES) history.shift();
-
     render();
-    paintTrail();
-    return paintError(rect);
+    var err = paintError(rect);
+    paintTrail(err, rect);
+    return err;
   }
 
   function step(time) {

@@ -451,7 +451,7 @@ html[data-daypart] .bg-aurora--2{color:var(--horizon);opacity:var(--glint)}
   .tracking-controls .tracking-seg .tracking-btn{font-size:11px}
 }
 @media screen and (prefers-reduced-motion:no-preference){
-  #simDialog[open] .tracking-console,.challenge-result:not([hidden]),.is-advanced .tracking-seg:not(:first-child){
+  .challenge-result:not([hidden]),.is-advanced .tracking-seg:not(:first-child){
     animation:sim-enter .42s var(--ease) both;
   }
   @keyframes sim-enter{from{opacity:.15;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
@@ -467,4 +467,76 @@ html[data-daypart] .bg-aurora--2{color:var(--horizon);opacity:var(--glint)}
   #simDialog .tracking-console > :not(.challenge-stage){grid-column:1}
   #simDialog .tracking-console .tracking-lock .ico{display:none}
   #simDialog .sim-tip,#simDialog .sim-play-tip{padding-block:6px 0}
+}
+
+/* 双轴追踪 · 局部照明只覆盖网格，不拦截指针或改变蓝点的触控区域。 */
+#tracking-pad{
+  background-image:radial-gradient(ellipse at center,transparent 38%,#020a124f),
+    linear-gradient(#97c7c916 1px,transparent 1px),linear-gradient(90deg,#97c7c916 1px,transparent 1px);
+  background-size:100% 100%,24px 24px,24px 24px;
+  overflow:hidden;
+}
+.tracking-grid::before{
+  content:'';position:absolute;inset:-21px;
+  background:linear-gradient(#5decff54 1px,transparent 1px) center/24px 24px,
+    linear-gradient(90deg,#5decff54 1px,transparent 1px) center/24px 24px,#26dfff26;
+  /* 网格边缘比可移动区各宽 21px，光源以可移动区为基准。 */
+  --light-x:calc(21px + (100% - 42px) * var(--light-u,.5));
+  --light-y:calc(21px + (100% - 42px) * var(--light-v,.5));
+  -webkit-mask-image:radial-gradient(circle 115px at var(--light-x) var(--light-y),#000,transparent);
+  mask-image:radial-gradient(circle 115px at var(--light-x) var(--light-y),#000,transparent);
+}
+/* 预留三位整数与一位小数的空间，误差变化时保持坐标所在行不变。 */
+#tracking-error{display:inline-block;min-width:5ch;text-align:right}
+@media (max-width:430px){
+  .tracking-readout{column-gap:6px;padding-inline:8px}
+  .tracking-key{gap:4px}
+}
+.tracking-target{
+  background:radial-gradient(circle at 42% 38%,#f5ffff,#83f1ff 55%,#3dbdde);
+  box-shadow:0 0 7px #74edff,0 0 18px #54dfff99;
+}
+.tracking-target::after{
+  content:'';position:absolute;inset:-6px;border:1px solid #81ecff66;border-radius:50%;
+}
+.tracking-guide.horizontal{background:linear-gradient(90deg,#caff5c1a,#caff5c73 var(--tracker-x,50%),#caff5c1a)}
+.tracking-guide.vertical{background:linear-gradient(#caff5c1a,#caff5c73 var(--tracker-y,50%),#caff5c1a)}
+#tracking-trail{stroke:var(--accent);stroke-linecap:round;filter:drop-shadow(0 0 3px #c7ff4ab3)}
+#tracking-trail.is-resting{opacity:0;transition:opacity .32s ease-out}
+#tracking-gap{stroke-width:1.65;stroke-dasharray:4 5;stroke-linecap:round;opacity:0}
+.tracking-grid::after{
+  content:'';position:absolute;left:var(--tracker-x,50%);top:var(--tracker-y,50%);
+  width:28px;height:28px;border:1px solid var(--accent);border-radius:50%;
+  box-shadow:0 0 9px #caff5c44,inset 0 0 9px #caff5c33;opacity:0;
+}
+@media (prefers-reduced-motion:no-preference){
+  .is-acquired .tracking-frame{animation:axis-catch .36s cubic-bezier(.2,.7,.3,1)}
+  .tracking-grid.is-acquired::after{animation:axis-wave .56s ease-out}
+  @keyframes axis-catch{
+    from{transform:translate(-50%,-50%) scale(1.15)}
+    52%{transform:translate(-50%,-50%) scale(.78);border-color:#f4ffcd}
+    to{transform:translate(-50%,-50%)}
+  }
+  @keyframes axis-wave{
+    from{opacity:.85;transform:translate(-50%,-50%) scale(.65)}
+    to{opacity:0;transform:translate(-50%,-50%) scale(2.85)}
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  #tracking-trail{display:none}
+}
+
+/* 在卡片与原生全屏对话框之间平滑切换，保留原有的降级入场动效。 */
+.sim-swapping .tracking-console{view-transition-name:dual-axis}
+.sim-swapping::view-transition-group(dual-axis){
+  animation-duration:.38s;animation-timing-function:cubic-bezier(.22,.8,.23,1);
+}
+.sim-swapping::view-transition-image-pair(dual-axis){overflow:hidden;border-radius:16px}
+/* 只展示实时画面，避免两套按钮与移动的准星交叠。 */
+.sim-swapping::view-transition-old(dual-axis){display:none}
+.sim-swapping::view-transition-new(dual-axis){
+  width:100%;height:100%;animation:none;mix-blend-mode:normal;
+}
+@media (prefers-reduced-motion:no-preference){
+  @supports not (view-transition-name:dual-axis){ #simDialog[open] .tracking-console{animation:sim-enter .42s var(--ease) both} }
 }
