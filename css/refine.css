@@ -175,3 +175,20 @@ body.hero-settled .hero-char{transition:transform .5s cubic-bezier(.2,.6,.3,1),o
   *,*::before,*::after{transition:none!important;animation-delay:0s!important}
   .dock.is-hidden{transform:translate(-50%,140%)}
 }
+
+/* ===== 北京时间 · 两束环境光 ===== */
+@property --accent-2 {syntax:"<color>";inherits:true;initial-value:#5ee6ff}
+html[data-daypart="dawn"]{--accent-2:#7de1ee;--sky:#ffa891;--horizon:#83bfff;--light:.24;--glint:.15}
+html[data-daypart="day"]{--accent-2:#5ee6ff;--sky:#5ee6ff;--horizon:#ccff75;--light:.23;--glint:.13}
+html[data-daypart="dusk"]{--accent-2:#7fd8e8;--sky:#ca87fa;--horizon:#ff9857;--light:.24;--glint:.21}
+html[data-daypart="night"]{--accent-2:#62d3f6;--sky:#508bfa;--horizon:#48cbd1;--light:.2;--glint:.1}
+html[data-daypart="late"]{--accent-2:#4fb8cc;--sky:#5663b7;--horizon:#4fb8cc;--light:.115;--glint:.055}
+html[data-daypart] .bg-aurora{
+  background:radial-gradient(closest-side,currentColor,color-mix(in srgb,currentColor 36%,transparent) 45%,transparent);
+}
+html[data-daypart] .bg-aurora--1{color:var(--sky);opacity:var(--light)}
+html[data-daypart] .bg-aurora--2{color:var(--horizon);opacity:var(--glint)}
+@media (prefers-reduced-motion:no-preference){
+  html[data-daypart]{transition:--accent-2 2s}
+  html[data-daypart] .bg-aurora{transition:color 2s,opacity 2s}
+}
