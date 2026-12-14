@@ -192,3 +192,25 @@ html[data-daypart] .bg-aurora--2{color:var(--horizon);opacity:var(--glint)}
   html[data-daypart]{transition:--accent-2 2s}
   html[data-daypart] .bg-aurora{transition:color 2s,opacity 2s}
 }
+
+/* ===== 栏目标题 · 单次扫描 ===== */
+.section-head{position:relative}
+@media screen and (prefers-reduced-motion:no-preference){
+  .section-head.scanning > :not(.scan-copy){opacity:.25;filter:blur(2px)}
+  .scan-copy{
+    position:absolute;inset:0;display:flex;align-items:inherit;gap:inherit;
+    padding-bottom:inherit;pointer-events:none;user-select:none;
+    animation:scan-ink .7s linear both;
+  }
+  .section-head.scanning::after{
+    content:"";position:absolute;left:0;right:0;height:1px;background:var(--accent);
+    box-shadow:0 0 8px rgba(212,255,90,.42);pointer-events:none;
+    animation:scan-edge .7s linear both;
+  }
+  .section-head.scanned .section-en{animation:scan-confirm .2s ease-out}
+}
+@keyframes scan-ink{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@keyframes scan-edge{from{top:0}to{top:100%}}
+@keyframes scan-confirm{0%,35%{color:var(--accent)}}
+@media print,(prefers-reduced-motion:reduce){.scan-copy{display:none}}
+@media screen and (max-width:767px){.section-head .section-en{display:inline;font-size:12px;letter-spacing:.1em}}

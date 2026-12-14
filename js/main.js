@@ -276,7 +276,7 @@
   }
 
   /* ---------------- 滚动揭示 ---------------- */
-  $$('.section-head, .about-side, .tl-item, .proj, .skill-card, .note, .contact-big, .mail-btn, .contact-links, .contact-note, .skills-note, .footer-name, .footer-meta')
+  $$('.about-side, .tl-item, .proj, .skill-card, .note, .contact-big, .mail-btn, .contact-links, .contact-note, .skills-note, .footer-name, .footer-meta')
     .forEach(function (el, i) { el.setAttribute('data-reveal', ''); el.style.transitionDelay = ((i % 4) * 60) + 'ms'; });
 
   var io = new IntersectionObserver(function (entries) {
