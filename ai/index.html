@@ -27,10 +27,22 @@ button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
 button:focus-visible{outline:2px solid #74dfff;outline-offset:4px}
 #stage{position:absolute;inset:0;margin:auto;overflow:hidden;background:#fff}
 #stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
-body.office,body.office #stage{background:white}
-#start{position:fixed;inset:0;z-index:10;cursor:pointer}
-#start.hidden{visibility:hidden;pointer-events:none}
-#startButton{width:100%;height:100%;padding:0;display:block}
+body.office,body.office #stage{background:#050817}
+#start{
+ position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;
+ justify-content:center;padding-bottom:max(9vh,65px);
+ background:linear-gradient(0deg,rgba(8,18,40,.21),transparent 33%);
+ transition:opacity .45s;cursor:pointer
+}
+#start.hidden{opacity:0;pointer-events:none}
+#startButton{
+ display:flex;align-items:center;gap:13px;padding:17px 27px;
+ color:white;background:#14233e;border:1px solid #ffffff35;
+ border-radius:40px;font-size:15px;font-weight:500;
+ box-shadow:0 8px 35px #07173640;transition:transform .25s,background .25s
+}
+#startButton:hover{transform:translateY(-3px);background:#1e3970}
+.playIcon{width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:10px solid white}
 #controls{
  position:fixed;z-index:5;bottom:max(22px,env(safe-area-inset-bottom));
  right:max(22px,env(safe-area-inset-right));display:flex;
@@ -81,23 +93,33 @@ body.hideMouse{cursor:none}
  #controls{right:10px;bottom:12px}
  #controls button{width:30px}
  #counter{padding:0 5px}
-
+ #startButton{font-size:13px;padding:15px 22px}
 }
+#rotateHint{display:none}
 @media(orientation:portrait) {
+ #rotateHint{display:block;color:#c2c9d7;position:absolute;bottom:calc(50% + 28.125vw + 24px);font-size:13px;color:#c2c9d7;letter-spacing:.25px}
+ #start{padding-bottom:calc(50dvh - 28.125vw - 86px)}
  #controls{right:50%;transform:translateX(50%);bottom:max(25px,env(safe-area-inset-bottom));max-width:98vw}
  #controls.idle{transform:translate(50%,8px)}
 }
 @media(orientation:landscape) and (max-height:480px){
+ #start{padding-bottom:6vh}
+ #startButton{font-size:13px;padding:10px 19px}
  #controls{bottom:6px;right:max(10px,env(safe-area-inset-right));padding:3px 5px}
  #controls button{height:29px;width:31px}
 }
+#start.hidden{visibility:hidden;transition:opacity .45s,visibility 0s .45s}
 </style>
 </head>
 <body>
 <div id="stage">
 </div>
 
-<div id="start"><button id="startButton" title="Play slide show" aria-label="Start presentation"></button></div>
+<div id="start">
+ <span id="rotateHint">Rotate for a wider view</span>
+ <button id="startButton"><span class="playIcon"></span>Click to Start Presentation</button>
+</div>
+
 <div id="controls" class="gone">
  <button id="prev" title="Previous · Left arrow" aria-label="Previous">
   <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
@@ -125,34 +147,34 @@ body.hideMouse{cursor:none}
 <div id="toast"></div>
 <div id="still">
  <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Future of AI. An Overview.">
-  <rect width="1920" height="1080" fill="#b6bac1"/>
-  <rect x="30" y="31" width="1871" height="1033" fill="#85888e"/>
-  <rect x="24" y="23" width="1871" height="1033" fill="white" stroke="#777b82" stroke-width="2"/>
-  <rect x="92" y="77" width="1736" height="174" fill="#e5e5e5"/>
-  <g font-family="Arial, Helvetica, sans-serif" dominant-baseline="central">
-   <text x="124" y="145" font-size="78">The Future of AI</text>
-   <text x="128" y="214" font-size="37" fill="#404040">An Overview</text>
-   <g fill="#1b1b1b" font-size="40">
-    <text x="120" y="370">•　Introduction to artificial intelligence</text>
-    <text x="120" y="473">•　Current trends and applications</text>
-    <text x="120" y="576">•　Benefits and challenges</text>
-    <text x="120" y="679">•　Future projections</text>
-    <text x="120" y="782">•　Summary and next steps</text>
+  <rect width="1920" height="1080" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#111">
+   <text x="960" y="146" text-anchor="middle" font-size="83" letter-spacing="-1.8">The Future of AI</text>
+   <text x="960" y="221" text-anchor="middle" font-size="43" fill="#595959">An Overview</text>
+   <circle cx="159" cy="374" r="6.5"/><text font-size="38" x="190" y="386">Introduction to artificial intelligence</text>
+   <circle cx="159" cy="463" r="6.5"/><text font-size="38" x="190" y="475">Current trends and applications</text>
+   <circle cx="159" cy="552" r="6.5"/><text font-size="38" x="190" y="564">Opportunities and challenges</text>
+   <circle cx="159" cy="641" r="6.5"/><text font-size="38" x="190" y="653">Considerations for the future</text>
+   <circle cx="159" cy="730" r="6.5"/><text font-size="38" x="190" y="742">Summary and next steps</text>
+   <rect x="996" y="330" width="790" height="468" fill="white" stroke="#c0c0c0" stroke-width="2"/>
+   <g font-size="21" fill="#434343">
+    <path d="M1070 722H1644" stroke="#b8b8b8" stroke-width="1.6"/><text x="1057" y="730" text-anchor="end">0</text><text x="1070" y="758" text-anchor="middle">2025</text>
+    <path d="M1070 653.2H1644" stroke="#b8b8b8" stroke-width="1.6"/><text x="1057" y="661.2" text-anchor="end">20</text><text x="1184.8" y="758" text-anchor="middle">2026</text>
+    <path d="M1070 584.4H1644" stroke="#b8b8b8" stroke-width="1.6"/><text x="1057" y="592.4" text-anchor="end">40</text><text x="1299.6" y="758" text-anchor="middle">2027</text>
+    <path d="M1070 515.6H1644" stroke="#b8b8b8" stroke-width="1.6"/><text x="1057" y="523.6" text-anchor="end">60</text><text x="1414.4" y="758" text-anchor="middle">2028</text>
+    <path d="M1070 446.8H1644" stroke="#b8b8b8" stroke-width="1.6"/><text x="1057" y="454.8" text-anchor="end">80</text><text x="1529.2" y="758" text-anchor="middle">2029</text>
+    <path d="M1070 378H1644" stroke="#b8b8b8" stroke-width="1.6"/><text x="1057" y="386" text-anchor="end">100</text><text x="1644" y="758" text-anchor="middle">2030</text>
+    <path d="M1070 378V722H1644" stroke="#747474" stroke-width="2" fill="none"/>
+    <path d="M1070 680.72L1644 457.12M1660 549.96H1692" stroke="#4472c4" stroke-width="5"/>
+    <rect x="1065" y="675.72" width="10" height="10" fill="#4472c4"/>
+    <rect x="1179.8" y="631" width="10" height="10" fill="#4472c4"/>
+    <rect x="1294.6" y="586.28" width="10" height="10" fill="#4472c4"/>
+    <rect x="1409.4" y="541.56" width="10" height="10" fill="#4472c4"/>
+    <rect x="1524.2" y="496.84" width="10" height="10" fill="#4472c4"/>
+    <rect x="1639" y="452.12" width="10" height="10" fill="#4472c4"/>
+    <text x="1699" y="556.96" font-size="19">Series 1</text><text x="1845" y="1014" text-anchor="end" fill="#6d6d6d" font-size="20">1</text>
    </g>
-   <rect x="1005" y="286" width="782" height="558" fill="white" stroke="#999" stroke-width="2"/>
-   <text x="1396" y="337" text-anchor="middle" font-weight="bold" font-size="32">AI Progress (Projected)</text>
-   <g font-size="22" text-anchor="middle" fill="#333">
-    <path d="M1100 761h608" stroke="#b3b3b3" stroke-width="2"/><text x="1060" y="761">0</text><text x="1100.0" y="789">2020</text>
-    <path d="M1100 687h608" stroke="#b3b3b3" stroke-width="2"/><text x="1060" y="687">20</text><text x="1221.6" y="789">2030</text>
-    <path d="M1100 613h608" stroke="#b3b3b3" stroke-width="2"/><text x="1060" y="613">40</text><text x="1343.2" y="789">2040</text>
-    <path d="M1100 539h608" stroke="#b3b3b3" stroke-width="2"/><text x="1060" y="539">60</text><text x="1464.8" y="789">2050</text>
-    <path d="M1100 465h608" stroke="#b3b3b3" stroke-width="2"/><text x="1060" y="465">80</text><text x="1586.4" y="789">2060</text>
-    <path d="M1100 391h608" stroke="#b3b3b3" stroke-width="2"/><text x="1060" y="391">100</text><text x="1708.0" y="789">2070</text>
-    <path d="M1100 391V761H1708" stroke="#666" stroke-width="2" fill="none"/>
-    <path d="M1100 732L1708 445M1330 821h40" stroke="#416fad" stroke-width="5.5"/>
-    <text x="1423" y="821">Series 1</text><text x="1819" y="991">1</text>
-   </g>
-   <path d="M94 942H1826M92 251H1828" stroke="#aaa" stroke-width="2"/>
+   <path d="M0 1037H1920" stroke="#4f81bd" stroke-width="3"/><rect y="1045" width="1920" height="35" fill="#4f81bd"/>
   </g>
  </svg>
 </div>
@@ -1397,7 +1419,7 @@ class FilmPipeline{
   });
  }
  draw(s,i,stage){
-  const grade=i===1||s.inPaper?s.grade:1;
+  const grade=i===1?smooth(3.85,5.6,s.elapsed):1;
   const levels=[[0,0,0],[.8,.45,.70],[.8,.45,.70],[.78,.38,.74],[.8,.39,.68],
    [.79,.51,.75],[.81,.46,.67],[.79,.53,.72]];
   const f=stage.travel;
@@ -1410,7 +1432,7 @@ class FilmPipeline{
   this.bloom.strength=strength*grade;
   this.bloom.radius=radius;
   this.finish.uniforms.grade.value=grade;
-  this.finish.uniforms.edgePaper.value=i===1||s.inPaper?1-smooth(4.45,6.6,s.transitionClock):0;
+  this.finish.uniforms.edgePaper.value=0;
   this.finish.uniforms.gate.value.set(fitX,fitY);
   this.composer.render();
  }
@@ -2076,8 +2098,6 @@ window.addEventListener('deck-failure',()=>{
 
 /* The original office template */
 
-// The print artwork, plot, and 3D line all use this one 1920 × 1080 coordinate system.
-const ink='#416fad';
 function officeText(c,str,x,y,size,color='#000',align='left',bold=false,tracking=0){
  c.save();c.font=(bold?'bold ':'')+size+'px Arial, Helvetica, sans-serif';
  c.textBaseline='middle';c.fillStyle=color;c.textAlign=align;
@@ -2085,101 +2105,150 @@ function officeText(c,str,x,y,size,color='#000',align='left',bold=false,tracking
  c.fillText(str,x,y);
  const w=c.measureText(str).width;c.restore();return w;
 }
-const officeItems=['Introduction to artificial intelligence','Current trends and applications','Benefits and challenges','Future projections','Summary and next steps'];
-const plotBox=[1005,286,782,558];
-function stationery(c){
- c.fillStyle='#b6bac1';c.fillRect(0,0,1920,1080);
- c.fillStyle='#85888e';c.fillRect(30,31,1871,1033);
- c.fillStyle='#fff';c.fillRect(24,23,1871,1033);
- c.strokeStyle='#777b82';c.lineWidth=2;c.strokeRect(24,23,1871,1033);
- c.fillStyle='#e5e5e5';c.fillRect(92,77,1736,174);
- line(c,92,251,1828,251,'#9c9c9c',2);
- officeText(c,'The Future of AI',124,145,78);
- officeText(c,'An Overview',128,214,37,'#404040');
- officeItems.forEach((item,i)=>{
-  const y=370+103*i;
-  officeText(c,'•',120,y,46,'#222');
-  officeText(c,item,165,y,40,'#1b1b1b');
- });
- line(c,94,942,1826,942,'#aeaeae',2);
- officeText(c,'1',1819,991,24,'#747474','right');
-}
-function pointOnChart(u,k){
- const curve=Math.expm1(6*u)/Math.expm1(6);
- return [mix(1100+608*u,1140+340*u,k),mix(732-287*u,670-860*curve,k)];
-}
-function chart(c,k=0,inkVisible=true){
- const [x,y,w,h]=plotBox;
- c.save();
- c.fillStyle='#fff';c.fillRect(x,y,w,h);
- c.strokeStyle='#999';c.lineWidth=1.7;c.strokeRect(x,y,w,h);
- officeText(c,'AI Progress (Projected)',1396,337,32,'#333','center',true);
- for(let j=0;j<=5;j++){
-  const py=761-74*j,px=1100+j*121.6;
-  line(c,1100,py,1708,py,'#b3b3b3',1.7);
-  line(c,1091,py,1100,py,'#666',2);
-  line(c,px,761,px,770,'#666',2);
-  officeText(c,String(20*j),1079,py,22,'#343434','right');
-  officeText(c,String(2020+10*j),px,789,22,'#343434','center');
+const chartBox={x:996,y:330,w:790,h:468};
+
+function drawChart(ctx){
+ const {x,y,w,h}=chartBox;
+ ctx.save();
+ ctx.fillStyle="#fff";
+ ctx.fillRect(x,y,w,h);
+ ctx.strokeStyle="#c0c0c0";ctx.lineWidth=2;
+ ctx.strokeRect(x,y,w,h);
+ const left=x+74,right=x+w-142,top=y+48,bottom=y+h-76;
+ for(let i=0;i<=5;i++){
+  const yy=mix(bottom,top,i/5);
+  line(ctx,left,yy,right,yy,"#b8b8b8",1.6);
+  text(ctx,String(i*20),left-13,yy+8,21,{
+   color:"#434343",weight:400,align:"right"
+  });
  }
- line(c,1100,391,1100,761,'#666',2);line(c,1100,761,1708,761,'#666',2);
- line(c,1331,821,1370,821,ink,5);
- c.fillStyle=ink;c.fillRect(1344,815,12,12);
- officeText(c,'Series 1',1382,821,22,'#333');
- if(inkVisible){
-  c.beginPath();
-  for(let j=0;j<=256;j++)c.lineTo(...pointOnChart(j/256,k));
-  c.strokeStyle=ink;c.lineWidth=5.5;c.stroke();
-  c.globalAlpha=1-smooth(.18,.9,k);
-  for(let j=0;j<6;j++){
-   const [u,v]=pointOnChart(j/5,k);c.fillRect(u-7,v-7,14,14);
+ line(ctx,left,top,left,bottom,"#747474",2);
+ line(ctx,left,bottom,right,bottom,"#747474",2);
+ const points=[];
+ for(let i=0;i<6;i++){
+  const px=mix(left,right,i/5);
+  const py=mix(bottom,top,(12+i*13)/100);
+  points.push([px,py]);
+  text(ctx,String(2025+i),px,bottom+36,21,{
+   color:"#444",weight:400,align:"center"
+  });
+ }
+ ctx.beginPath();
+ points.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));
+ ctx.strokeStyle="#4472c4";ctx.lineWidth=5;ctx.stroke();
+ for(const [px,py] of points){
+  ctx.fillStyle="#4472c4";ctx.fillRect(px-5,py-5,10,10);
+ }
+ line(ctx,right+16,y+h*.47,right+48,y+h*.47,"#4472c4",5);
+ text(ctx,"Series 1",right+55,y+h*.47+7,19,{
+  color:"#333",weight:400
+ });
+ ctx.restore();
+}
+
+function officeSlide(ctx,ending=false){
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,1920,1080);
+ if(ending){
+  text(ctx,"Any questions?",960,535,99,{
+   color:"#101010",align:"center",weight:400,spacing:-2
+  });
+ }else{
+  text(ctx,"The Future of AI",960,146,83,{
+   color:"#111",weight:400,align:"center",spacing:-1.8
+  });
+  text(ctx,"An Overview",960,221,43,{
+   color:"#595959",weight:400,align:"center"
+  });
+  const bullets=[
+   "Introduction to artificial intelligence",
+   "Current trends and applications",
+   "Opportunities and challenges",
+   "Considerations for the future",
+   "Summary and next steps"
+  ];
+  bullets.forEach((s,i)=>{
+   const y=386+i*89;
+   ctx.beginPath();ctx.arc(159,y-12,6.5,0,TAU);
+   ctx.fillStyle="#111";ctx.fill();
+   text(ctx,s,190,y,38,{color:"#111",weight:400});
+  });
+  drawChart(ctx);
+ }
+ line(ctx,0,1037,1920,1037,"#4f81bd",3);
+ ctx.fillStyle="#4f81bd";ctx.fillRect(0,1045,1920,35);
+ text(ctx,ending?"9":"1",1845,1014,20,{
+  color:"#6d6d6d",align:"right",weight:400
+ });
+}
+
+/* An actual instanced, extruded mosaic of the slide */
+
+function shatterSlide(parent,texture){
+ const cols=46,rows=26,count=cols*rows;
+ const geometry=new T.InstancedBufferGeometry();
+ const cube=new T.BoxGeometry(1,1,1);
+ geometry.index=cube.index;
+ for(const k of ["position","normal","uv"])geometry.setAttribute(k,cube.attributes[k]);
+ const cells=new Float32Array(count*4);
+ const random=randomGenerator(104);
+ let index=0;
+ for(let y=0;y<rows;y++){
+  for(let x=0;x<cols;x++){
+   cells[index++]=(x+.5)/cols;
+   cells[index++]=(y+.5)/rows;
+   cells[index++]=random();
+   cells[index++]=random();
   }
  }
- c.restore();
-}
-function officeSlide(c,ending=false,inkVisible=true){
- if(ending){
-  c.fillStyle='#fff';c.fillRect(0,0,1920,1080);
-  text(c,'Any questions?',960,535,99,{color:'#000',align:'center',weight:400,spacing:-2});
- }else{stationery(c);chart(c,0,inkVisible)}
-}
-function editingFrame(c,t){
- const k=ease(smooth(5.45,7.79,t));
- stationery(c);chart(c,k);
- const [x,y,w,h]=plotBox;
- const reach=smooth(.16,1.23,t),snap=smooth(1.18,1.34,t);
- const shrink=ease(smooth(4.7,5.46,t)),tip=pointOnChart(1,k);
- const a=smooth(.04,.29,t)*(1-smooth(6.25,6.76,t));
- c.save();c.globalAlpha=a;c.lineDashOffset=-t*24;
- if(snap>0){
-  selection(c,mix(x-8,tip[0]-35,shrink),mix(y-8,tip[1]-35,shrink),
-   mix(w+16,70,shrink),mix(h+16,70,shrink),snap,true);
- }
- const popup=smooth(1.58,1.82,t)*(1-smooth(4.43,4.84,t));
- if(popup>0){
-  c.save();c.globalAlpha*=popup;
-  c.translate(981,156+12*(1-popup));
-  c.shadowColor='#172c5980';c.shadowBlur=14;c.shadowOffsetY=6;
-  c.fillStyle='#ffffec';c.strokeStyle='#3b5f9c';c.lineWidth=2.3;
-  c.beginPath();c.moveTo(0,0);c.lineTo(787,0);c.lineTo(787,93);c.lineTo(631,93);
-  c.lineTo(611,114);c.lineTo(593,93);c.lineTo(0,93);c.closePath();c.fill();
-  c.shadowColor='transparent';c.stroke();
-  const msg='This slide is bad. I can fix it.';
-  const chars=Math.floor(30*Math.max(0,t-1.76));
-  const str=msg.slice(0,chars);
-  const end=officeText(c,str,30,47,47,'#101010');
-  if(chars<msg.length||Math.floor(t*2.1)%2===0)line(c,33+end,19,33+end,73,'#1b365e',3);
-  c.restore();
- }
- const px=mix(1838,1530,reach),py=mix(948,529,reach);
- const pick=smooth(4,5.37,t);
- cursor(c,mix(px,tip[0],pick),mix(py,tip[1],pick),1.26-.24*sin(PI*smooth(1.14,1.41,t))-.18*shrink);
- c.restore();
-}
-function repaintAt(plane,t,draw){
- const frame=Math.floor(t*48);
- if(plane.frame===frame)return;
- plane.frame=frame;plane.repaint(ctx=>draw(ctx,t));
+ geometry.setAttribute("aCell",new T.InstancedBufferAttribute(cells,4));
+ geometry.instanceCount=count;
+ const mat=shader(`
+ attribute vec4 aCell;
+ uniform float uP;
+ varying vec2 vMap;
+ varying float vFace,vAge,vLight,vSeed;
+ mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+ void main(){
+  vec2 cell=vec2(1./46.,1./26.);
+  vec2 c=aCell.xy;
+  vec2 center=(c-.5)*vec2(16.,9.);
+  float d=length((c-vec2(.706,.466))*vec2(1.3,1.));
+  float age=clamp((uP-.23*d-.10*aCell.z)/.73,0.,1.);
+  float p=age*age*(3.-2.*age);
+  vec3 local=position*vec3(cell*vec2(16.,9.)*(1.002-.47*p),.012+p*(.1+aCell.w*.5));
+  vMap=c+position.xy*cell;
+  vFace=normal.z;
+  vAge=age;
+  vSeed=aCell.w;
+  local.xz=rot(p*(aCell.z-.5)*15.)*local.xz;
+  local.yz=rot(p*(aCell.w-.5)*17.)*local.yz;
+  local.xy=rot(p*(aCell.z-.5)*9.)*local.xy;
+  vec3 pos=vec3(center,0.);
+  vec2 dir=normalize(c-vec2(.7,.46)+.001);
+  pos.xy+=dir*p*(2.+aCell.z*10.);
+  pos.xy=rot((aCell.w-.5)*p*2.8)*pos.xy;
+  pos.z+=p*(-5.-aCell.w*30.)+sin(age*3.14159)*aCell.z*4.;
+  pos+=local;
+  vLight=.5+.5*cos(p*13.+aCell.z*7.);
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
+ }`,`
+ uniform sampler2D uMap;
+ varying vec2 vMap;
+ varying float vFace,vAge,vLight,vSeed;
+ void main(){
+  vec3 c=texture2D(uMap,vMap).rgb;
+  if(vFace<.9)c=mix(vec3(.012,.07,.21),vec3(.04,.55,.96),vLight);
+  c=mix(c,vec3(.06,.39,.97)*(.4+vLight),smoothstep(.05,.78,vAge));
+  c+=vec3(.04,.21,.4)*sin(vAge*3.14159);
+  float a=1.-smoothstep(.57,.999,vAge);
+  if(a<.004)discard;
+  gl_FragColor=vec4(c,a);
+ }`,{uMap:{value:texture},uP:{value:0}},{
+  transparent:true,side:T.DoubleSide,depthWrite:true
+ });
+ const m=addMesh(parent,geometry,mat);
+ m.frustumCulled=false;
+ return m;
 }
 
 function propertyField(c,x,y,label,value,edit=false){
@@ -2209,216 +2278,6 @@ function linearMesh(parent,g,m){
  const item=addMesh(parent,g,m);
  item.frustumCulled=false;
  return item;
-}
-
-function foldPaper(parent){
- const sheet=textSurface(c=>officeSlide(c,false,false));
- const g=new T.InstancedBufferGeometry();
- const tile=new T.PlaneGeometry(1,1,16,10);
- g.index=tile.index;
- for(const k of ['position','uv','normal'])g.setAttribute(k,tile.attributes[k]);
- const cells=[],rand=randomGenerator(843);
- for(let y=0;y<9;y++)for(let x=0;x<16;x++){
-  cells.push(x-7.5,y-4,rand(),rand());
- }
- g.setAttribute('tileInfo',new T.InstancedBufferAttribute(new Float32Array(cells),4));
- g.instanceCount=cells.length/4;
- const mat=shader(`
-  attribute vec4 tileInfo;
-  uniform float phase;
-  varying vec2 vPaper,vTile;
-  varying float vShade,vAge;
-  mat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
-  void main(){
-   vec2 c=tileInfo.xy;
-   vec2 at=c+position.xy;
-   vec2 seed=tileInfo.zw;
-   vec2 delta=c-vec2(3.3,-.38);
-   float delay=.36*length(delta*vec2(.081,.13))+.075*seed.x;
-   float t=clamp((phase-delay)/.53,0.,1.);
-   float k=t*t*(3.-2.*t);
-   vPaper=at/vec2(16.,9.)+.5;
-   vTile=uv;
-   vAge=t;
-   float signX=delta.x<0.?-1.:1.;
-   float hinge=.5*signX;
-   float dist=(hinge-position.x)*signX;
-   float curvature=(.85+.65*seed.x)*sin(t*3.14159);
-   float bend=k*(1.5+seed.y*2.8)+curvature*dist;
-   vec3 v=vec3(hinge-signX*dist*cos(bend),position.y,-dist*sin(bend));
-   v.yz=turn(k*(seed.x-.5)*3.8)*v.yz;
-   v.xy=turn(k*(seed.y-.5)*2.8)*v.xy;
-   v.xy+=c;
-   v.xy+=normalize(delta+.001)*k*(2.+seed.y*6.);
-   v.z-=k*(5.+seed.x*14.)+k*k*8.;
-   v.y+=sin(seed.x*170.+k*4.)*k*1.8;
-   vShade=clamp(.55+.45*cos(bend+curvature*dist)-.4*sin(t*3.14159)*dist,.12,1.);
-   gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);
-  }`,`
-  uniform sampler2D printMap;
-  varying vec2 vPaper,vTile;
-  varying float vShade,vAge;
-  void main(){
-   if(vAge>.998)discard;
-   vec3 printColor=texture2D(printMap,vPaper).rgb;
-   vec3 paper=gl_FrontFacing?printColor:mix(vec3(.82,.89,1.),printColor,.14);
-   paper=sRGBToLinear(vec4(paper,1.)).rgb;
-   float k=smoothstep(0.,.74,vAge);
-   vec2 edge=min(vTile,1.-vTile);
-   float rim=(1.-smoothstep(.0,.012,min(edge.x,edge.y)))*k;
-   vec3 c=paper*vShade*mix(vec3(1.),vec3(.18,.44,.84),k);
-   c+=rim*vec3(.29,.61,1.);
-   c=mix(c,vec3(.002,.008,.032),smoothstep(.39,1.,vAge));
-   gl_FragColor=vec4(c,1.);
-  }`,{phase:{value:0},printMap:{value:sheet.texture}},{side:T.DoubleSide});
- const item=linearMesh(parent,g,mat);
- item.renderOrder=-5;
- return item;
-}
-
-// Parametric centerline. Each sample of the printed line keeps its u coordinate.
-const ridgeMath=`
- uniform float lift,settle;
- vec3 spine(float u){
-  vec3 paper=vec3((180.+340.*u)/120.,(-130.+860.*(exp(6.*u)-1.)/(exp(6.)-1.))/120.,.007);
-  float growth=(exp(5.6*u)-1.)/(exp(5.6)-1.);
-  vec3 peak=vec3(-4.8+11.45*u,-1.53+4.95*growth+.28*sin(3.14159*u),1.25-4.8*u+.48*sin(u*3.14159));
-  vec3 finish=vec3(-10.+16.3*u,-2.02+6.85*growth,.6-5.9*u+.74*sin(u*3.14159265));
-  float unfold=smoothstep(0.,1.,lift*(1.22-.22*u)+.2*lift*(1.-lift)*u);
-  return mix(paper,mix(peak,finish,settle),unfold);
- }
- float terrain(vec2 p){
-  float side=abs(p.y);
-  float ridges=.5+.5*sin(p.x*33.+p.y*.77+sin(p.x*17.-p.y*.3));
-  float minor=sin(p.x*92.+p.y*2.2)*.09+sin(p.x*241.-p.y*3.2)*.022;
-  return (ridges*.58+minor)*smoothstep(.0,1.75,side)-side*(.22+.28*p.x*p.x);
- }
-`;
-
-function makeRidge(parent,path){
- const root=new T.Group();parent.add(root);
- const blend={blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor};
- const uniforms={lift:{value:0},settle:{value:0},lightUp:{value:0},clock:{value:0},fade:{value:1}};
- const ribbon=linearMesh(root,new T.PlaneGeometry(1,1,480,1),shader(ridgeMath+`
-  uniform float lightUp;
-  varying vec2 coord;
-  void main(){
-   float u=uv.x;
-   vec3 p=spine(u);
-   vec3 tangent=normalize(spine(u+.0008)-spine(u-.0008));
-   vec3 side=normalize(cross(tangent,normalize(cameraPosition-p)));
-   p+=side*(uv.y-.5)*2.*mix(.02292,.48,lightUp);
-   coord=uv;
-   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-  }`,`
-  varying vec2 coord;
-  uniform float lightUp,clock,fade;
-  void main(){
-   float d=abs(coord.y*2.-1.);
-   float packet=pow(max(0.,cos(coord.x*22.-clock*5.)),18.);
-   float core=1.-smoothstep(.026,.062,d);
-   float aura=exp(-d*5.);
-   vec3 blue=vec3(.05286,.15896,.42327);
-   vec3 laser=mix(vec3(.018,.23,.98),vec3(.008,.89,1.36),coord.x);
-   vec3 col=laser*(aura*(1.2+packet)+core*3.4)+vec3(.94,1.6,1.7)*core;
-   float mask=1.-smoothstep(.02292,.023+.015*lightUp,d*mix(.02292,.48,lightUp));
-   float a=mask*(1.-lightUp);
-   gl_FragColor=vec4(mix(blue*mask,col*.76,lightUp*lightUp)*fade,a);
- }`,uniforms,{...blend,side:T.DoubleSide,transparent:true,depthWrite:false}));
- ribbon.renderOrder=9;
- ribbon.material.depthTest=false;
- const dots=linearMesh(root,new T.PlaneGeometry(1,1),shader(ridgeMath+`
-  uniform float lightUp;
-  uniform float marker;
-  varying vec2 coord;
-  void main(){
-   vec4 mv=modelViewMatrix*vec4(spine(marker),1.);
-   mv.xy+=position.xy*mix(.1,.39,lightUp);
-   coord=uv*2.-1.;
-   gl_Position=projectionMatrix*mv;
-  }`,`
-  varying vec2 coord;
-  uniform float lightUp,settle,fade;
-  void main(){
-   float d=length(coord);
-   vec3 c=mix(vec3(.05286,.15896,.42327),vec3(3.,5.,6.)*exp(-d*d*16.),lightUp);
-   float cut=1.-smoothstep(.97,1.,mix(max(abs(coord.x),abs(coord.y)),d*1.55,lightUp));
-   gl_FragColor=vec4(c*fade*(1.-settle)*cut,(1.-lightUp)*(1.-settle)*cut);
-  }`,{...uniforms,marker:{value:0}},{...blend,transparent:true,side:T.DoubleSide,depthWrite:false}));
- const markers=[dots];
- for(let i=1;i<6;i++){
-  const m=dots.material.clone();m.userData.linear=true;
-  Object.assign(m.uniforms,uniforms,{marker:{value:i/5}});
-  markers.push(linearMesh(root,dots.geometry,m));
- }
- markers.forEach(m=>{m.renderOrder=10;m.material.depthTest=false});
- const ridges=linearMesh(root,new T.PlaneGeometry(1,1,400,174),shader(ridgeMath+`
-  varying vec2 grid;
-  varying float distanceToEye,altitude;
-  void main(){
-   float u=uv.x;
-   vec3 p=spine(u);
-   float z=(uv.y-.5)*22.;
-   float front=max(0.,z);
-   p.z+=z;
-   p.y+=terrain(vec2(u,z))-.55*front;
-   p.y-=min(5.,max(0.,p.y+1.4))*(1.-exp(-abs(z)*.34));
-   grid=vec2(u,z);distanceToEye=length(cameraPosition-p);altitude=p.y;
-   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-  }`,`
-  varying vec2 grid;
-  varying float distanceToEye,altitude;
-  uniform float lift,settle,clock;
-  void main(){
-   float side=abs(grid.y);
-   float visible=1.-smoothstep(lift*14.-1.5,lift*14.,side);
-   float alpha=visible*smoothstep(0.,.19,lift)*(1.-smoothstep(.33,1.,settle));
-   alpha*=smoothstep(0.,.055,grid.x)*(1.-smoothstep(.96,1.,grid.x));
-   if(alpha<.002)discard;
-   vec2 st=grid*vec2(84.,6.);
-   vec2 fw=max(fwidth(st),vec2(.0001));
-   vec2 q=abs(fract(st-.5)-.5)/fw;
-   vec2 l=(1.-smoothstep(vec2(.06),vec2(.98),q))*(1.-smoothstep(.65,1.6,fw));
-   float scan=exp(-abs(side-lift*10.)*2.1);
-   float atten=exp(-.0021*distanceToEye*distanceToEye);
-   float nearSpine=exp(-side*.81);
-   vec3 ink=mix(vec3(.018,.135,.48),vec3(.035,.75,1.27),nearSpine);
-   vec3 c=vec3(.003,.009,.037)+ink*(.68*l.y+.22*l.x+.045*nearSpine+scan*.6);
-   c+=vec3(.12,.67,.91)*l.x*l.y;
-   c*=atten*(.86+.14*cos(st.x*.42-clock*1.4));
-   gl_FragColor=vec4(c,alpha);
-  }`,uniforms,{transparent:true,side:T.DoubleSide,depthWrite:false}));
- ridges.material.extensions.derivatives=true;
- ridges.renderOrder=4;
- const rand=randomGenerator(88);
- const g=new T.BufferGeometry(),data=new Float32Array(2200*3);
- for(let j=0;j<data.length;j++)data[j]=rand();
- g.setAttribute('position',new T.BufferAttribute(data,3));
- const dust=new T.Points(g,shader(ridgeMath+`
-  varying float brightness;
-  uniform float clock;
-  void main(){
-   float u=position.x;
-   float age=clamp((lift-position.z*.55)*1.8,0.,1.);
-   vec3 p=spine(u);
-   float drift=age*age;
-   p+=drift*vec3(sin(u*57.)*.65,position.y*3.1-.65,(position.z-.5)*7.);
-   p.y+=sin(clock*2.+position.z*120.)*.2*age;
-   vec4 mv=modelViewMatrix*vec4(p,1.);
-   brightness=sin(age*3.14159)*(.45+.55*position.y)*(1.-settle);
-   gl_Position=projectionMatrix*mv;
-   gl_PointSize=clamp((1.+3.*position.y)*9./max(1.,-mv.z),1.,11.);
-  }`,`varying float brightness;
-   void main(){
-    float d=length(gl_PointCoord-.5);
-    gl_FragColor=vec4(.35,1.45,2.5,brightness*(1.-smoothstep(.0,.5,d)));
-   }`,uniforms,{transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
- dust.material.userData.linear=true;dust.frustumCulled=false;root.add(dust);
- return {root,opacity(v){uniforms.fade.value=v},update(time,lift,settle,glow){
-  uniforms.clock.value=time;uniforms.lift.value=lift;uniforms.settle.value=settle;uniforms.lightUp.value=glow;
-  ridges.visible=lift>0&&settle<1;dust.visible=ridges.visible;
-  markers.forEach(m=>m.visible=glow>.99&&settle<1);
- }};
 }
 
 /* Parametric light ribbon */
@@ -3293,91 +3152,107 @@ function makeHypercubeLattice(parent){
 const SCENES=[
 {
  title:"The Boring Trap",
- duration:7,
+ duration:9,
  camera:[0,0,10],target:[0,0,0],
  mood:"Office white",
- note:"Introduce the topic as an ordinary briefing. Read the agenda without emphasis. Leave the chart alone.",
+ note:"Start as though this is an ordinary presentation. Read the title, then the bullet points in a completely flat voice. Give the audience enough time to believe this is really the slide. Advance.",
  setup(){
   this.world.background=C(0xffffff);
-  this.paper=makeTextPlane(this.world,ctx=>officeSlide(ctx));
-  this.paper.material.fog=false;
-  this.hint=makeTextPlane(this.hud,ctx=>text(ctx,"Click anywhere / Press → or A to start",1708,993,clamp(19200/W,23,43),
-    {color:'#888',align:'right',weight:400}));this.hint.renderOrder=25;
+  this.paper=makeTextPlane(this.hud,ctx=>officeSlide(ctx));
  },
- update(t,dt){this.paper.visible=true}
-},
-{
- title:"The Fourth-Wall Hijack",
- duration:20,
- camera:[0,0,10],target:[0,0,0],
- mood:"Paper white into electric blue",
- note:"Stop speaking when the cursor arrives. Follow the blue line as it lifts off the paper. Let the camera take the audience into the chart.",
- setup(){
-  // Borrow the actual next act's terrain and camera destination for a continuous handoff.
-  SCENES[2].setup.call(this);
-  this.caption.visible=false;this.sparks.visible=false;
-  for(const obj of [this.ribbon,this.innerRibbon,this.tip,...this.filaments,...this.strands,...this.guides.map(g=>g.l)])obj.visible=false;
-  this.sheetOnly=true;
-  this.grade=0;
-  this.sheet=makeTextPlane(this.hud,ctx=>officeSlide(ctx));
-  this.cue=0;
-  this.paper=foldPaper(this.world);
-  this.ridge=makeRidge(this.world,this.path);
-  this.broken=false;
-  this.prepared=false;
- },
- update(clock,dt){
-  const t=3.83+(clock-8)*(13.5-3.83)/12;
-  this.transitionClock=t;
-  const fold=smooth(3.83,8.25,t);
-  const lift=smooth(4.08,8.34,t);
-  const settle=smooth(8.9,13.5,t);
-  const blue=smooth(4.84,5.33,t);
-  this.grade=smooth(5.49,7.64,t);
-  const drift=Math.min(0,t-13.5);
-  this.sky.uTime.value=drift;
-  this.sky.uA.value.set(0x050711);
-  this.stars.tick(drift);
-  this.terrain.material.uniforms.uTime.value=drift;
-  this.terrain.position.y=-9*(1-smooth(4.9,7.9,t));
-  this.sheetOnly=clock<8;
-  if(!this.prepared&&clock>.01&&clock<.85){this.sheetOnly=false;this.prepared=true}
-  this.sheet.visible=clock<8;
-  if(this.sheet.visible)repaintAt(this.sheet,clock,editingFrame);
-  this.paper.visible=fold<1;
-  this.paper.material.uniforms.phase.value=fold;
-  this.ridge.update(t,lift,settle,blue);
-  const cues=[1.22,1.63,4.74,5.42];
-  while(this.cue<cues.length&&clock>=cues[this.cue]){
-   if(clock-cues[this.cue]<.2)audio.click(this.cue+1);
-   this.cue++;
-  }
-  const chars=Math.min(31,Math.floor(30*Math.max(0,clock-1.76)));
-  if(chars!==this.chars&&chars>0&&clock<2.86){this.chars=chars;audio.key(chars)}
-  if(clock>=5.32&&!this.bendSound){this.bendSound=true;audio.whoosh(2.56,.089)}
-  if(clock>=7.56&&!this.broken){
-   this.broken=true;
-   audio.chord(1,2.9);
-   if(!this.inPaper)audio.flyby(4.6,1);
-   audio.tone(48.999,5.6,.14,'sine',.34,.7,.58);
-   audio.tone(73.416,6.1,.082,'triangle',.45,.55,1.28);
-  }
-  const approach=smooth(4.31,7.65,t),dive=smooth(7.24,10.13,t);
-  const recover=smooth(9.9,13.5,t);
-  const eye=V(0,0,10).lerp(V(1.8,1.05,7.9),approach)
-   .lerp(V(-3.6,-.18,2.93),dive).lerp(V(-6,1.6,7.4),recover);
-  const focus=V().lerp(V(1.14,.21,-1.7),approach)
-   .lerp(V(1.42,-.43,-2.5),dive).lerp(V(-1,-.4,-2),recover);
-  const sway=sin(PI*lift)*.13;
-  lerpCamera(this.cam,eye,focus,dt,6.8,sway);
-  const roll=-.068*sin(PI*dive)+.045*sin(PI*recover);
-  this.roll=mix(this.roll||0,roll,1-Math.exp(-6.8*dt));
-  this.cam.rotateZ(this.roll);
-  this.cam.updateMatrixWorld();
+ update(t,dt){
+  this.paper.material.opacity=1;
  }
 },
 {
-
+ title:"The Fourth-Wall Hijack",
+ duration:10.5,
+ camera:[0,0,10],target:[0,0,0],
+ mood:"Midnight blue and electric cyan",
+ note:"Stop speaking. The cursor has appeared on its own. Let the presentation take control. Wait until the chart has broken out of the slide before continuing.",
+ setup(){
+  this.sky=space(this.world,0x010316,0x062961,0x25166e);
+  this.stars=makeParticleField(this.world,3600,{
+   radius:38,color:0x489aff,color2:0xb7ecff,size:3.4
+  });
+  this.source=textSurface(ctx=>officeSlide(ctx));
+  this.fragments=shatterSlide(this.world,this.source.texture);
+  this.paper=makeTextPlane(this.hud,ctx=>officeSlide(ctx));
+  this.pointerLayer=makeTextPlane(this.hud,()=>{});
+  this.pointerLayer.renderOrder=25;
+  this.glow=makeGlowMesh(this.world,0x1e82ff,14,.8);
+  this.glow.position.set(2,-.2,-6);
+  this.line=makeRibbon(this.world,u=>V(
+   mix(-9,9,u),-1.35+u*2.5,-3.6
+  ),.28,0x296cff,0x86faff);
+  this.line.material.uniforms.uReveal.value=0;
+  this.grabbed=false;this.broken=false;
+  this.caption=makeTextPlane(this.hud,ctx=>{
+   text(ctx,"What if the chart",960,490,86,{
+    align:"center",weight:500,spacing:-4,shadow:15
+   });
+   text(ctx,"could change itself?",960,586,86,{
+    align:"center",weight:600,spacing:-4,color:"#a9edff",shadow:15
+   });
+  });
+ },
+ update(t,dt){
+  this.elapsed=t;this.sheetOnly=t<3.85;
+  this.sky.uTime.value=t;
+  this.stars.tick(t);
+  const shatter=smooth(3.85,8.3,t);
+  this.paper.visible=t<3.85;
+  this.fragments.visible=t>=3.85;
+  this.fragments.material.uniforms.uP.value=shatter;
+  this.pointerLayer.visible=t<4.25;
+  if(t<4.25){
+   this.pointerLayer.repaint(ctx=>{
+    const approach=ease(smooth(.15,1.28,t));
+    const drag=ease(smooth(1.25,1.93,t));
+    const x=mix(1780,990,approach)+drag*805;
+    const y=mix(930,322,approach)+drag*484;
+    if(t>1.25){
+     selection(ctx,990,322,Math.max(1,805*drag),Math.max(1,484*drag),1,t<1.94);
+    }
+    if(t>1.96){
+     const k=smooth(1.96,2.22,t);
+     ctx.save();
+     ctx.globalAlpha=k;
+     ctx.translate(0,12*(1-k));
+     ctx.shadowColor="#0003";ctx.shadowBlur=22;ctx.shadowOffsetY=8;
+     rounded(ctx,986,825,778,100,13);
+     ctx.fillStyle="#172444";ctx.fill();
+     ctx.shadowColor="transparent";
+     text(ctx,"This slide is bad. I can fix it.",1375,890,42,{
+      weight:600,align:"center",spacing:-1
+     });
+     ctx.restore();
+    }
+    cursor(ctx,x,y,t>1.18&&t<1.4?.88:1);
+   });
+   this.pointerLayer.material.opacity=1-smooth(3.8,4.22,t);
+  }
+  if(t>=1.27&&!this.grabbed){
+   this.grabbed=true;audio.click(2);
+  }
+  if(t>=3.5&&!this.broken){
+   this.broken=true;
+   audio.chord(1,3.1);
+   audio.whoosh(3.2,.17);
+   audio.tone(55,3.6,.13,"sine",.35,.8,.2);
+  }
+  this.stars.rotation.y=t*.018;
+  this.line.material.uniforms.uTime.value=t;
+  this.line.material.uniforms.uReveal.value=smooth(5.5,8.2,t)*1.1;
+  this.line.material.uniforms.uAlpha.value=1-smooth(8.8,10.5,t)*.45;
+  this.glow.material.opacity=shatter*.83;
+  this.caption.material.opacity=smooth(7.3,8.45,t)*(1-smooth(9.65,10.5,t));
+  this.caption.position.y=-.22*(1-smooth(7.3,8.45,t));
+  lerpCamera(this.cam,V(0,.15*shatter,10-1.9*shatter),
+   V(0,0,-1.5*shatter),dt,3,shatter*.35);
+ }
+},
+{
  title:"Exponential Horizon",
  duration:26,
  camera:[-6,1.6,7.4],target:[-1,-.4,-2],
@@ -4304,19 +4179,6 @@ class Continuum{
 }
 
 
-function keepMountain(s){
- Object.setPrototypeOf(s,SCENES[2]);
- s.index=2;s.sheetOnly=false;s.inPaper=false;
- s.continuation=s.ridge;s.ridge.update(13.5,1,1,1);
- s.paper.visible=false;s.sheet.visible=false;
- for(const obj of [s.caption,s.sparks,s.ribbon,s.innerRibbon,s.tip,...s.filaments,...s.strands,...s.guides.map(g=>g.l)])obj.visible=true;
- s.cam.userData.origin=V(...s.camera);s.cam.userData.aim=V(...s.target);
- // The unfolding paper has served its purpose. Keep all of the mountain buffers.
- for(const mesh of [s.paper,s.sheet]){
-  mesh.parent.remove(mesh);disposeScene(mesh);
- }
- s.update(0,0);
-}
 class SceneDirector{
  constructor(){
   this.index=-1;
@@ -4328,7 +4190,6 @@ class SceneDirector{
   this.time=0;
   this.last=performance.now();
   this.stage=new Continuum();
-  this.fastFold=null;
   this.idleTimer=0;
   this.toastTimer=0;
   this.total=SCENES.reduce((sum,s)=>sum+s.duration,0);
@@ -4345,10 +4206,7 @@ class SceneDirector{
   stage.style.cursor='';
   const space=this.stage;
   if(space.travel)space.land();
-  if(this.fastFold){if(old.inPaper)keepMountain(old);this.fastFold=null}
-  const bridge=transition&&previous===1&&index===2;
   const fly=transition&&previous>=2&&previous<=7&&index>=2&&index<=7&&previous!==index;
-  const rewind=transition&&previous===2&&index===1;
   if(index===8&&this.started)audio.scene(8);
   this.index=index;
   document.body.classList.toggle('office',index<2);
@@ -4356,35 +4214,17 @@ class SceneDirector{
   if(index===1||index===8)$("controls").classList.add("idle");
   this.time=0;
   const definition=SCENES[index];
-  let scene;
-  if(bridge){
-   scene=old;
-   if(age<19.65){
-    this.fastFold={start:Math.max(5.41,age),end:20,elapsed:0,span:motionQuery.matches ? .86:2.06};
-    scene.inPaper=true;audio.flyby(this.fastFold.span,2);
-   }else keepMountain(scene);
-  }else{
-   if(!fly)releaseShot(old);
-   scene=getShot(index);
-   space.attach(scene);
-   if(rewind){
-    this.fastFold={start:20,end:0,elapsed:0,span:1.92};
-    scene.broken=true;scene.cue=4;scene.bendSound=true;
-    scene.cam.position.copy(old.cam.position);
-    scene.cam.userData.look.copy(old.cam.userData.look);
-    SCENES[1].update.call(scene,20,0);
-    audio.flyby(1.8,1);
-   }
-  }
+  if(!fly)releaseShot(old);
+  const scene=getShot(index);
+  space.attach(scene);
   this.current=scene;
-  if(scene.hint)scene.hint.visible=!this.started;
   if(fly){
    const duration=lead|| (motionQuery.matches ? .96:1.87);
    this.time=-duration;
    space.connect(old,scene,duration,age);
   }else space.pose(scene,0);
   if(this.started){
-   if(index!==8&&!fly&&!this.fastFold)audio.scene(index,bridge);
+   if(index!==8&&!fly)audio.scene(index);
    if(!this.auto&&index!==8)this.wake();
   }
   syncAct(index,historyMode);
@@ -4405,7 +4245,6 @@ class SceneDirector{
  start(auto=!motionQuery.matches){
   if(this.started)return;
   this.started=true;
-  if(this.current.hint)this.current.hint.visible=false;
   try{audio.unlock();audio.scene(this.index)}catch(error){audio.ctx=null;audio.muted=true}
   $("startButton").blur();
   $("start").classList.add("hidden");
@@ -4498,14 +4337,10 @@ class SceneDirector{
   const s=this.current,space=this.stage;
   renderer.setRenderTarget(null);
   if(this.index===0||this.index===8||s.sheetOnly){
-   renderer.setClearColor(this.index===8?0xcccccc:0xb6bac1);
+   renderer.setClearColor(this.index===8?0xcccccc:0x050817);
    renderer.clear(true,true,true);
    renderer.setClearColor(0x050711);
   }else{
-   if(s.continuation){
-    s.continuation.root.visible=this.time<8.3;
-    s.continuation.opacity(1-smooth(.6,8.3,this.time));
-   }
    if(!space.travel)space.pose(s,0);
    pipeline.draw(s,this.index,space);
   }
@@ -4555,18 +4390,7 @@ class SceneDirector{
   pointer.y=mix(pointer.y,pointer.ty*amplitude,1-Math.exp(-3.8*dt));
   const s=this.current;
   filmGate(s.cam);
-  if(this.fastFold){
-   const r=this.fastFold;
-   r.elapsed+=dt;
-   const f=clamp(r.elapsed/r.span);
-   const target=mix(r.start,r.end,smooth(0,1,f));
-   SCENES[1].update.call(s,target,dt*(r.end>r.start?6.4:7.8));
-   if(f>=1){
-    if(s.inPaper)keepMountain(s);
-    else{s.broken=false;s.bendSound=false;s.cue=0}
-    this.fastFold=null;audio.scene(this.index,true);
-   }
-  }else if(this.stage.travel){
+  if(this.stage.travel){
    this.time+=dt;
    this.stage.advance(s,dt);
    if(!this.stage.travel){
@@ -4582,11 +4406,6 @@ class SceneDirector{
     s.viewportEdit.material.opacity=1-smooth(.09,.9,s.whiteout);
    }
   }
-  if(this.index===1){
-   const surround=1-smooth(4.32,6.47,s.transitionClock);
-   document.body.style.backgroundColor='rgb('+[5,8,23].map(c=>Math.round(mix(c,255,surround))).join(',')+')';
-   if(s.transitionClock>=5.3)document.body.classList.remove("office");
-  }else if(document.body.style.backgroundColor)document.body.style.removeProperty('background-color');
   this.render();
   if(this.started){
    const previous=SCENES.slice(0,this.index).reduce((a,b)=>a+b.duration,0);
@@ -4595,7 +4414,7 @@ class SceneDirector{
    $("progress").style.opacity=this.auto&&this.index!==8?".72":"0";
   }
   const lead=this.index>=2&&this.index<=6?flightTimes[this.index+1]:0;
-  if(this.started&&this.auto&&!s.grip&&!this.stage.travel&&!this.fastFold&&this.time>=s.duration-lead){
+  if(this.started&&this.auto&&!s.grip&&!this.stage.travel&&this.time>=s.duration-lead){
    if(this.index<8)this.enter(this.index+1,true,'push',lead);
    else{
     this.auto=false;
