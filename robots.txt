@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://riley.dadaohuifu.cn/sitemap.xml
